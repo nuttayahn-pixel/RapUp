@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RepUp · Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Mitr:wght@400;500;600&family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    --page-bg: #dfe3e8;
+    --page-ink: #374151;
+    --f-head: 'Kanit', 'Noto Sans Thai', system-ui, sans-serif;
+    --f-body: 'Noto Sans Thai', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --page-bg: #15181d; --page-ink: #d1d5db; }
+  }
+  :root[data-theme="dark"] { --page-bg: #15181d; --page-ink: #d1d5db; }
+
+  /* Themes: every colour in the app comes from these tokens */
+  .phone, .phone[data-theme="strava"] {
+    --bg: #F7F7FA; --card: #FFFFFF; --ink: #242428; --soft: #5A5A66; --line: #E4E4EC;
+    --cta: #CC4000; --cta-ink: #FFFFFF; --btn: #242428; --btn-ink: #FFFFFF;
+    --tab-on: #FFEDE5; --tab-on-ink: #B93800; --chip: #ECECF2; --muted: #F0F0F5; --field: #FFFFFF;
+    --ok: #0A7A55; --ok-bg: #DDF5EA; --ok-solid: #0A7A55;
+    --warn: #8A4B08; --warn-bg: #FEF0D9; --bad: #B42318; --bad-bg: #FDE8E6;
+    --c1: #242428; --c2: #CC4000; --c3: #0A7A55; --c4: #1D4ED8; --focus: #1D4ED8; --r: 14px; --r2: 12px; --shadow: 0 1px 2px rgba(17,24,39,.05);
+  }
+  .phone[data-theme="night"] {
+    --bg: #0B0B0D; --card: #17171A; --ink: #F4F4F6; --soft: #A6A6B0; --line: #2B2B31;
+    --cta: #F5A524; --cta-ink: #111114; --btn: #2B2B31; --btn-ink: #F4F4F6;
+    --tab-on: #2A2108; --tab-on-ink: #FBBF24; --chip: #26262B; --muted: #1F1F23; --field: #1F1F23;
+    --ok: #4ADE80; --ok-bg: #12301F; --ok-solid: #15803D;
+    --warn: #FBBF24; --warn-bg: #33260A; --bad: #FCA5A5; --bad-bg: #3F1616;
+    --c1: #F4F4F6; --c2: #FB923C; --c3: #4ADE80; --c4: #60A5FA; --focus: #93C5FD; --r: 16px; --r2: 12px; --shadow: none;
+    color-scheme: dark;
+  }
+  .phone[data-theme="sweet"] {
+    --bg: #FFE9E0; --card: #FFFFFF; --ink: #3B2A33; --soft: #6E5560; --line: #FFD3DC;
+    --cta: #D23A66; --cta-ink: #FFFFFF; --btn: #3B2A33; --btn-ink: #FFFFFF;
+    --tab-on: #FFD3DC; --tab-on-ink: #8F2447; --chip: #FFE1E8; --muted: #FFF3EE; --field: #FFFFFF;
+    --ok: #0F766E; --ok-bg: #D5F5EF; --ok-solid: #0F766E;
+    --warn: #8A4B08; --warn-bg: #FFF1D6; --bad: #9F1239; --bad-bg: #FFE3EA;
+    --c1: #3B2A33; --c2: #D23A66; --c3: #0F766E; --c4: #6D5BE0; --focus: #6D5BE0;
+    --r: 24px; --r2: 16px; --shadow: 0 6px 20px rgba(196, 100, 110, .14);
+    --f-head: 'Fredoka', 'Mitr', 'Noto Sans Thai Looped', sans-serif;
+    --f-body: 'Nunito', 'Noto Sans Thai Looped', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--page-bg); }
+  body { font-family: var(--f-body); color: var(--page-ink); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  h1, h2, h3, h4, p, ul { margin: 0; }
+
+  .stage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 12px; }
+  .stage-note { font-size: 13px; text-align: center; max-width: 390px; line-height: 1.6; opacity: .85; }
+
+  .phone { position: relative; width: 390px; height: 844px; flex: none; background: var(--bg); color: var(--ink);
+    border-radius: 44px; overflow: hidden; box-shadow: 0 0 0 10px #0b0f14, 0 30px 60px rgba(0,0,0,.35);
+    display: flex; flex-direction: column; font-family: var(--f-body); line-height: 1.55; }
+  @media (max-width: 430px) {
+    .stage { padding: 0; min-height: 100dvh; }
+    .stage-note { display: none; }
+    .phone { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+  }
+
+  .screen { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 18px 16px 96px; scrollbar-width: none; }
+  .screen::-webkit-scrollbar { display: none; }
+  .head { font-family: var(--f-head); font-weight: 600; line-height: 1.4; }
+  .page-title { font-family: var(--f-head); font-weight: 600; font-size: 26px; line-height: 1.4; }
+  .sub { color: var(--soft); font-size: 14px; line-height: 1.55; }
+  .sec { font-family: var(--f-head); font-weight: 600; font-size: 18px; line-height: 1.4; margin: 20px 0 8px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; box-shadow: var(--shadow); }
+  .card + .card { margin-top: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .between { justify-content: space-between; }
+  .wrap { flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 0; }
+
+  .btn { min-height: 48px; padding: 0 20px; border-radius: var(--r); background: var(--btn); color: var(--btn-ink); font-family: var(--f-head); font-weight: 500; font-size: 16px; line-height: 1.4; transition: transform .1s ease; }
+  .btn:active { transform: scale(.97); }
+  .btn.lime { background: var(--cta); color: var(--cta-ink); }
+  .btn.ghost { background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); }
+  .btn.full { width: 100%; }
+  .btn.sm { min-height: 44px; padding: 0 14px; font-size: 14px; }
+  .btn.danger { background: var(--bad-bg); color: var(--bad); }
+  .btn[disabled] { opacity: .45; }
+
+  .chip { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--chip); color: var(--ink); white-space: nowrap; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .chip.bad { background: var(--bad-bg); color: var(--bad); }
+  .chip.dark { background: var(--btn); color: var(--btn-ink); }
+  .pill { min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line); font-weight: 600; font-size: 14px; color: var(--ink); }
+  .pill[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+
+  .tabs { flex: none; display: flex; background: var(--card); border-top: 1px solid var(--line); padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .tab { flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; color: var(--soft); font-size: 11px; font-weight: 600; line-height: 1.4; }
+  .tab svg { width: 24px; height: 24px; }
+  .tab[aria-current="page"] { color: var(--tab-on-ink); background: var(--tab-on); }
+
+  .inp { width: 100%; min-height: 44px; border-radius: var(--r2); border: 1.5px solid var(--line); background: var(--field); padding: 0 12px; font: inherit; font-size: 16px; color: var(--ink); }
+  .lbl { display: block; font-size: 12px; font-weight: 600; color: var(--soft); margin-bottom: 2px; }
+  .field { min-width: 0; flex: 1; }
+
+  /* Home */
+  .big { font-family: var(--f-head); font-weight: 600; font-size: 22px; line-height: 1.4; }
+  .ex-li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .ex-li:first-of-type { border-top: 0; }
+  .ex-li span:last-child { color: var(--soft); white-space: nowrap; }
+  .metric { flex: 1; background: var(--muted); border-radius: 12px; padding: 8px 10px; text-align: center; }
+  .metric b { display: block; font-family: var(--f-head); font-size: 20px; line-height: 1.3; }
+  .metric small { font-size: 12px; color: var(--soft); }
+
+  /* Logger */
+  .flow { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px; flex: none; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); color: var(--ink); font-size: 18px; font-weight: 700; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+  .icon-btn svg { width: 22px; height: 22px; }
+  .topbar-title { flex: 1; min-width: 0; font-family: var(--f-head); font-weight: 600; font-size: 19px; line-height: 1.4; }
+  .ex-card { padding: 12px 10px; }
+  .ex-card + .ex-card { margin-top: 12px; }
+  .ex-name { font-family: var(--f-head); font-weight: 600; font-size: 18px; line-height: 1.4; }
+  .prev { font-size: 13px; color: var(--soft); margin: 2px 0 8px; line-height: 1.5; }
+  .set-head { display: flex; gap: 6px; padding-left: 50px; font-size: 12px; font-weight: 600; color: var(--soft); margin-bottom: 2px; }
+  .set-head span { width: 136px; text-align: center; }
+  .set-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .setb { width: 44px; height: 44px; border-radius: 50%; flex: none; border: 2px solid var(--ink); font-family: var(--f-head); font-weight: 600; font-size: 16px; background: var(--card); color: var(--ink); }
+  .setb.on { background: var(--ok-solid); border-color: var(--ok-solid); color: #fff; }
+  .stp { width: 136px; height: 44px; display: flex; flex: none; border: 1.5px solid var(--line); border-radius: var(--r2); overflow: hidden; background: var(--field); }
+  .stp-b { width: 44px; height: 44px; font-size: 22px; font-weight: 700; background: var(--chip); color: var(--ink); flex: none; line-height: 1; }
+  .stp-b:active { background: var(--cta); color: var(--cta-ink); }
+  .stp-v { width: 44px; height: 44px; border: 0; text-align: center; font-family: var(--f-head); font-weight: 600; font-size: 16px; color: var(--ink); background: var(--field); padding: 0; min-width: 0; }
+  .status { margin-top: 10px; padding: 8px 12px; border-radius: 12px; font-size: 14px; line-height: 1.5; background: var(--muted); }
+  .status.ok { background: var(--ok-bg); color: var(--ok); font-weight: 600; }
+  .status.warn { background: var(--warn-bg); color: var(--warn); }
+  .link-btn { min-height: 44px; padding: 0 8px; font-weight: 600; font-size: 14px; color: var(--soft); }
+
+  .sug { margin-top: 10px; border: 2px solid var(--ok-solid); border-radius: var(--r); padding: 12px; background: var(--ok-bg); color: var(--ink); }
+
+  /* History & Progress */
+  .sess-head { width: 100%; text-align: left; display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); }
+  .sets-line { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .tbl-wrap { overflow-x: auto; margin-top: 8px; }
+  table.cmp { border-collapse: collapse; width: 100%; font-size: 13px; }
+  table.cmp th, table.cmp td { padding: 8px 4px; text-align: center; border-top: 1px solid var(--line); white-space: nowrap; }
+  table.cmp th { font-weight: 600; color: var(--soft); border-top: 0; }
+  table.cmp td:first-child, table.cmp th:first-child { text-align: left; }
+  .up { color: var(--ok); font-weight: 700; } .down { color: var(--bad); font-weight: 700; } .same { color: var(--soft); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; font-weight: 600; margin-top: 6px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+
+  .toast { position: absolute; left: 16px; right: 16px; bottom: 90px; background: var(--btn); color: var(--btn-ink); border: 1px solid var(--line); padding: 12px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; text-align: center; z-index: 9; }
+  .empty { text-align: center; padding: 22px 8px; color: var(--soft); font-size: 15px; }
+  .day-card { padding: 12px; }
+  .ex-edit { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+
+  /* Sheets (theme picker, add exercise) */
+  .sheet-back { position: absolute; inset: 0; background: rgba(0,0,0,.5); z-index: 7; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 64px; background: var(--bg); border-radius: 24px 24px 0 0; z-index: 8; display: flex; flex-direction: column; box-shadow: 0 -10px 30px rgba(0,0,0,.25); }
+  .sheet.short { top: auto; max-height: 78%; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .sheet-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); flex: none; }
+  .theme-opt { width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--r); background: var(--card); border: 2px solid var(--line); min-height: 64px; color: var(--ink); }
+  .theme-opt[aria-pressed="true"] { border-color: var(--ink); }
+  .theme-opt + .theme-opt { margin-top: 10px; }
+  .swatches { display: flex; flex: none; }
+  .swatches i { width: 22px; height: 40px; display: block; border: 1px solid rgba(0,0,0,.15); }
+  .swatches i:first-child { border-radius: 10px 0 0 10px; } .swatches i:last-child { border-radius: 0 10px 10px 0; }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+  /* Sweet theme extras: cute like Red Flag Radar */
+  .phone[data-theme="sweet"] .btn.lime { box-shadow: 0 8px 18px rgba(210, 58, 102, .35); }
+  .phone[data-theme="sweet"] .tab[aria-current="page"] { border-radius: 20px; }
+  .phone[data-theme="sweet"] .sheet { border-radius: 32px 32px 0 0; }
+  .phone[data-theme="sweet"] .setb.on { box-shadow: 0 4px 10px rgba(15, 118, 110, .3); }
+  .cute-hero { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  .mascot-float { animation: floaty 3s ease-in-out infinite; flex: none; }
+  @keyframes floaty { 50% { transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .mascot-float { animation: none; } }
+
+  /* Overview additions */
+  .week { display: flex; gap: 4px; margin-top: 14px; }
+  .wd { flex: 1; text-align: center; padding: 8px 0 6px; border-radius: 14px; font-size: 12px; font-weight: 600; color: var(--soft); border: 1px solid transparent; }
+  .wd b { display: block; font-family: var(--f-head); font-size: 17px; color: var(--ink); line-height: 1.4; }
+  .wd.today { background: var(--card); border-color: var(--line); }
+  .wd i { display: block; width: 8px; height: 8px; border-radius: 3px; margin: 2px auto 0; background: transparent; }
+  .wd i.on { background: var(--ok-solid); }
+  .wk-big { font-family: var(--f-head); font-weight: 700; font-size: 30px; line-height: 1.3; }
+  .segs { display: flex; gap: 6px; margin: 10px 0 2px; }
+  .seg { flex: 1; height: 8px; border-radius: 99px; background: var(--chip); display: block; }
+  .seg.on { background: var(--cta); }
+  .tiles { display: flex; gap: 8px; margin: 6px 0; }
+  .tile { flex: 1; background: var(--muted); border-radius: var(--r2); padding: 10px 4px; text-align: center; }
+  .tile b { display: block; font-family: var(--f-head); font-size: 16px; line-height: 1.4; }
+  .tile small { color: var(--soft); font-size: 12px; }
+  .pd-card { margin-top: 10px; padding: 12px; border-radius: var(--r2); background: var(--muted); }
+  .timer-card { margin-bottom: 12px; }
+  .timer { font-family: var(--f-head); font-weight: 600; font-size: 34px; line-height: 1.3; letter-spacing: 1px; }
+  .timer.paused { opacity: .5; }
+  .ex-head { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--ink); }
+  .bar { width: 6px; align-self: stretch; border-radius: 4px; background: var(--line); flex: none; }
+  .bar.ok { background: var(--ok-solid); } .bar.warn { background: var(--c2); } .bar.prog { background: var(--c4); }
+  .dots { display: flex; align-items: center; gap: 5px; margin-top: 2px; flex-wrap: wrap; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--soft); display: block; }
+  .dot.on { background: var(--ok-solid); border-color: var(--ok-solid); }
+  .eff-row { display: flex; align-items: center; gap: 6px; padding: 4px 0 0 50px; }
+  .eff-row .sub { font-size: 12px; margin-right: 4px; }
+  .eff { min-width: 64px; min-height: 44px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font-weight: 600; font-size: 13px; color: var(--ink); }
+  .eff.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .logbar { flex: none; display: flex; gap: 8px; padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--line); }
+  .logbar .btn { padding: 0 8px; }
+  .rest-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--tab-on); color: var(--tab-on-ink); font-weight: 600; font-size: 15px; }
+  .rest-bar .btn.sm { padding: 0 12px; }
+
+  /* Body dashboard */
+  .datenav { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--muted); border-radius: var(--r2); padding: 2px; margin-bottom: 10px; }
+  .datenav .icon-btn { border: 0; background: transparent; font-size: 24px; }
+  .datenav .head { font-size: 15px; text-align: center; }
+  .wcard { border-top: 4px solid var(--cta); padding-bottom: 0; }
+  .wrow { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
+  .wico { width: 56px; height: 56px; border-radius: 14px; background: var(--cta); color: var(--cta-ink); display: flex; align-items: center; justify-content: center; flex: none; }
+  .wico svg { width: 32px; height: 32px; }
+  .lab { display: block; font-size: 11px; font-weight: 700; color: var(--soft); line-height: 1.4; }
+  .wbig { font-family: var(--f-head); font-weight: 700; font-size: 38px; line-height: 1.2; }
+  .wside { margin-left: auto; display: flex; gap: 10px; text-align: center; }
+  .wside > div + div { border-left: 1px solid var(--line); padding-left: 10px; }
+  .wside b { display: block; font-family: var(--f-head); font-size: 15px; line-height: 1.5; white-space: nowrap; }
+  .st { display: block; font-size: 12px; line-height: 1.4; color: var(--soft); }
+  .st.good { color: var(--ok); font-weight: 600; } .st.bad { color: var(--bad); font-weight: 600; }
+  .chev { width: 100%; min-height: 44px; border-top: 1px solid var(--line); color: var(--soft); font-size: 18px; font-weight: 700; }
+  .more { padding: 10px 12px; font-size: 13px; line-height: 1.6; background: var(--muted); text-align: left; border-radius: 0 0 var(--r2) var(--r2); }
+  .dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; align-items: start; }
+  .bt { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--tc, var(--cta)); border-radius: var(--r2); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px 4px 0; min-width: 0; box-shadow: var(--shadow); overflow: hidden; }
+  .bt .ic svg { width: 26px; height: 26px; color: var(--tc); }
+  .bt .lab { min-height: 32px; margin-top: 2px; }
+  .bt .val { font-family: var(--f-head); font-weight: 600; font-size: 26px; line-height: 1.3; }
+  .bt .val small { font-size: 13px; color: var(--soft); margin-left: 2px; }
+  .bt .st { min-height: 36px; padding: 0 2px; }
+  .bt .more { border-radius: 0; width: 100%; font-size: 12px; }
+  .info-row { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; margin-top: 8px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); font-size: 14px; color: var(--ink); }
+  table.cmp .link-btn { min-width: 44px; padding: 0; }
+  .form2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  table.cmp.sticky { font-size: 12.5px; }
+  table.cmp.sticky th, table.cmp.sticky td { padding: 8px 3px; }
+  table.cmp.sticky th:first-child, table.cmp.sticky td:first-child { position: sticky; left: 0; background: var(--card); z-index: 1; padding-right: 8px; }
+  .eff-tag { display: block; font-size: 10px; font-weight: 600; color: var(--soft); line-height: 1.3; }
+  .stat-chip { display: inline-block; margin: 2px 0 2px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.6; background: var(--chip); color: var(--ink); max-width: 100%; }
+  .stat-chip.good { background: var(--ok-bg); color: var(--ok); } .stat-chip.warn { background: var(--warn-bg); color: var(--warn); } .stat-chip.bad { background: var(--bad-bg); color: var(--bad); } .stat-chip.hint { background: transparent; color: var(--soft); font-weight: 600; text-decoration: underline; }
+  .ex-li.wrapnote span:last-child { white-space: normal; color: var(--ink); overflow-wrap: anywhere; line-height: 1.55; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+(function () {
+  var h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  var INC = 2.5;                  /* weight step for the progressive-overload suggestion (assumption) */
+  var KEY = 'wt_state_v1';
+
+  /* ---------- helpers ---------- */
+  function uid() { return 'i' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function dayKey(off) {
+    var d = new Date(); d.setDate(d.getDate() + off);
+    var m = d.getMonth() + 1, dd = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+  }
+  function fmt(n) { return String(Math.round((Number(n) || 0) * 100) / 100); }
+  var MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  function fdate(iso) { var p = iso.split('-'); return parseInt(p[2], 10) + ' ' + MONTHS[parseInt(p[1], 10) - 1]; }
+  function sdate(iso) { var p = iso.split('-'); return parseInt(p[2], 10) + '/' + parseInt(p[1], 10); }
+  function maxW(sets) { return sets.reduce(function (m, s) { return Math.max(m, Number(s.weight) || 0); }, 0); }
+  function volume(sets) { return sets.reduce(function (t, s) { return t + (Number(s.weight) || 0) * (Number(s.reps) || 0); }, 0); }
+
+  function mkEx(name, sets, reps, weight) { return { id: uid(), name: name, sets: sets, reps: reps, weight: weight }; }
+  function starterProgram() {
+    return { id: uid(), name: 'Push / Pull / Legs', days: [
+      { id: uid(), name: 'Push', exercises: [mkEx('Dumbbell Bench Press', 4, 12, 10), mkEx('Shoulder Press', 3, 10, 8), mkEx('Triceps Pushdown', 3, 12, 15)] },
+      { id: uid(), name: 'Pull', exercises: [mkEx('Lat Pulldown', 4, 12, 35), mkEx('Seated Row', 3, 12, 30), mkEx('Biceps Curl', 3, 12, 8)] },
+      { id: uid(), name: 'Legs', exercises: [mkEx('Leg Press', 4, 12, 60), mkEx('Leg Curl', 3, 12, 25), mkEx('Calf Raise', 3, 15, 40)] }
+    ] };
+  }
+  function freshState() {
+    var p = starterProgram();
+    return { programs: [p], activeId: p.id, sessions: [], body: [], profile: { sex: '', height: '', goal: '' }, draft: null, decisions: {}, changes: [] };
+  }
+  function load() {
+    try { var s = localStorage.getItem(KEY); if (s) { var o = JSON.parse(s); var f = freshState(); for (var k in f) if (o[k] === undefined) o[k] = f[k]; return o; } } catch (e) {}
+    return freshState();
+  }
+  function activeProg(S) { return S.programs.filter(function (p) { return p.id === S.activeId; })[0] || S.programs[0] || null; }
+  function nextDay(S) {
+    var pr = activeProg(S); if (!pr || !pr.days.length) return null;
+    var last = null;
+    S.sessions.forEach(function (s) { if (s.programId === pr.id) last = s; });
+    if (!last) return pr.days[0];
+    var idx = -1; pr.days.forEach(function (d, i) { if (d.id === last.dayId) idx = i; });
+    return pr.days[(idx + 1) % pr.days.length];
+  }
+  function lastSets(S, name) {
+    for (var i = S.sessions.length - 1; i >= 0; i--) {
+      var ex = S.sessions[i].exercises.filter(function (e) { return e.name === name; })[0];
+      if (ex && ex.sets.length) return { sets: ex.sets, date: S.sessions[i].date };
+    }
+    return null;
+  }
+  /* FR-11: target achieved only if every set reaches the rep target and the set count is met */
+  function achievedOf(target, sets) {
+    return sets.length >= target.sets && sets.every(function (s) { return Number(s.reps) >= target.reps; });
+  }
+  function liveStatus(ex) {
+    var done = ex.sets.filter(function (s) { return s.done; });
+    if (!done.length) return { k: 'none' };
+    if (done.length < ex.sets.length) return { k: 'prog', done: done.length, total: ex.sets.length };
+    var below = [];
+    ex.sets.forEach(function (s, i) { if (Number(s.reps) < ex.target.reps) below.push(i + 1); });
+    if (ex.sets.length >= ex.target.sets && !below.length) return { k: 'ok' };
+    if (ex.sets.length < ex.target.sets) return { k: 'part', below: [], short: true };
+    return { k: 'part', below: below };
+  }
+
+  var REST_SEC = 90;               /* default rest countdown (assumption) */
+  var MIN_PER_SET = 3;             /* rough minutes per set for the day estimate (assumption) */
+  var WD = ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'];
+  var EFF = { E: 'ง่าย', M: 'กลาง', H: 'หนัก' };
+  var MUSCLES = [[/squat|leg|lunge|romanian|hip thrust/i, 'ขา'], [/calf/i, 'น่อง'], [/abs|crunch|plank/i, 'หน้าท้อง'], [/bench|chest|fly|push[- ]?up|incline|dip/i, 'อก'], [/shoulder|overhead|lateral|military|arnold/i, 'ไหล่'], [/tricep|pushdown|skull/i, 'ไตรเซ็ป'], [/bicep|curl/i, 'ไบเซ็ป'], [/lat |pulldown|row|pull[- ]?up|deadlift|back/i, 'หลัง']];
+  function muscleOf(name) { for (var i = 0; i < MUSCLES.length; i++) if (MUSCLES[i][0].test(name + ' ')) return MUSCLES[i][1]; return null; }
+  function dayMuscles(day) { var out = []; day.exercises.forEach(function (e) { var m = muscleOf(e.name); if (m && out.indexOf(m) < 0) out.push(m); }); return out; }
+  function daySets(day) { return day.exercises.reduce(function (t, e) { return t + (Number(e.sets) || 0); }, 0); }
+  function fmtClock(sec) { sec = Math.max(0, Math.floor(sec)); var m = Math.floor(sec / 60), ss = sec % 60, hh = Math.floor(m / 60); m = m % 60; return (hh ? hh + ':' : '') + (m < 10 && hh ? '0' : '') + m + ':' + (ss < 10 ? '0' : '') + ss; }
+  function elapsedOf(d, now) { var end = d.pausedAt || now; return Math.max(0, Math.floor((end - d.startedAt - (d.pausedMs || 0)) / 1000)); }
+  function weekInfo(S) {
+    var dow = (new Date().getDay() + 6) % 7, days = [];
+    for (var k = 0; k < 7; k++) days.push(dayKey(k - dow));
+    var inWeek = S.sessions.filter(function (x) { return days.indexOf(x.date) > -1; });
+    return { days: days, today: dayKey(0), sessions: inWeek, mins: inWeek.reduce(function (t, x) { return t + Math.round((x.durationSec || 0) / 60); }, 0) };
+  }
+  function startDraft(S, day) {
+    var pr = activeProg(S);
+    return { id: uid(), date: dayKey(0), programId: pr.id, dayId: day.id, dayName: day.name, startedAt: Date.now(), pausedMs: 0, pausedAt: null, exercises: day.exercises.map(function (ex) {
+      var prev = lastSets(S, ex.name), sets = [];
+      for (var i = 0; i < ex.sets; i++) {
+        var pv = prev ? (prev.sets[i] || prev.sets[prev.sets.length - 1]) : null;
+        sets.push({ weight: Number(ex.weight) || 0, reps: pv ? Number(pv.reps) : Number(ex.reps) || 0, done: false, eff: '' });
+      }
+      return { exId: ex.id, name: ex.name, target: { sets: Number(ex.sets) || 0, reps: Number(ex.reps) || 0 }, sets: sets, note: '' };
+    }) };
+  }
+
+  function buildSample(S) {
+    var n = clone(S), pr = activeProg(n); if (!pr || pr.days.length < 2) return n;
+    var push = pr.days[0], pull = pr.days[1];
+    function sess(day, off, vals) {
+      return { id: uid(), date: dayKey(off), programId: pr.id, dayId: day.id, dayName: day.name, durationSec: (48 + (Math.abs(off) % 7) * 2) * 60, exercises: day.exercises.map(function (ex) {
+        var v = vals[ex.name] || { w: ex.weight, reps: [ex.reps, ex.reps, ex.reps] };
+        var sets = v.reps.map(function (r) { return { weight: v.w, reps: r }; });
+        return { exId: ex.id, name: ex.name, target: { sets: ex.sets, reps: ex.reps }, sets: sets, achieved: achievedOf({ sets: ex.sets, reps: ex.reps }, sets) };
+      }) };
+    }
+    n.sessions = [
+      sess(push, -16, { 'Dumbbell Bench Press': { w: 10, reps: [12, 11, 10, 10] }, 'Shoulder Press': { w: 8, reps: [10, 9, 8] }, 'Triceps Pushdown': { w: 15, reps: [12, 12, 10] } }),
+      sess(pull, -14, { 'Lat Pulldown': { w: 35, reps: [12, 12, 11, 10] }, 'Seated Row': { w: 30, reps: [12, 12, 12] }, 'Biceps Curl': { w: 8, reps: [12, 11, 10] } }),
+      sess(push, -11, { 'Dumbbell Bench Press': { w: 10, reps: [12, 12, 11, 10] }, 'Shoulder Press': { w: 8, reps: [10, 10, 9] }, 'Triceps Pushdown': { w: 15, reps: [12, 12, 12] } }),
+      sess(pull, -9, { 'Lat Pulldown': { w: 35, reps: [12, 12, 12, 11] }, 'Seated Row': { w: 30, reps: [12, 12, 12] }, 'Biceps Curl': { w: 8, reps: [12, 12, 10] } }),
+      sess(push, -6, { 'Dumbbell Bench Press': { w: 10, reps: [12, 12, 12, 12] }, 'Shoulder Press': { w: 8, reps: [10, 10, 10] }, 'Triceps Pushdown': { w: 15, reps: [12, 12, 12] } }),
+      sess(pull, -4, { 'Lat Pulldown': { w: 35, reps: [12, 12, 12, 12] }, 'Seated Row': { w: 30, reps: [12, 12, 12] }, 'Biceps Curl': { w: 8, reps: [12, 12, 11] } }),
+      sess(push, -2, { 'Dumbbell Bench Press': { w: 12.5, reps: [10, 9, 8, 8] }, 'Shoulder Press': { w: 8, reps: [10, 10, 9] }, 'Triceps Pushdown': { w: 15, reps: [12, 12, 12] } })
+    ];
+    var s5 = n.sessions[4], benchId = push.exercises[0].id, shId = push.exercises[1].id;
+    n.decisions = {}; n.decisions[s5.id + ':' + benchId] = 'inc'; n.decisions[s5.id + ':' + shId] = 'keep';
+    n.changes = [{ id: uid(), date: dayKey(-6), exId: benchId, name: 'Dumbbell Bench Press', from: 10, to: 12.5 }];
+    push.exercises[0].weight = 12.5;
+    n.body = [
+      { id: uid(), date: dayKey(-28), weight: 72.4, fat: 19.8, muscle: 31.2, visceral: 8, bone: 2.9, water: 55.1 }, { id: uid(), date: dayKey(-21), weight: 72.0, fat: 19.5, muscle: 31.3, visceral: 8, bone: 2.9, water: 55.4 },
+      { id: uid(), date: dayKey(-14), weight: 71.8, fat: 19.3, muscle: 31.3, visceral: 7, bone: 2.9, water: 55.6 }, { id: uid(), date: dayKey(-7), weight: 71.5, fat: 19.0, muscle: 31.5, visceral: 7, bone: 3.0, water: 55.9 },
+      { id: uid(), date: dayKey(0), weight: 71.2, fat: 18.9, muscle: 31.6, visceral: 7, bone: 3.0, water: 56.2 }
+    ];
+    n.profile = { sex: 'male', height: 172, goal: 68 };
+    n.draft = null;
+    return n;
+  }
+
+  /* ---------- tiny UI parts ---------- */
+  var ICONS = {
+    home: 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
+    plan: 'M7 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM9 9h6M9 13h6M9 17h3',
+    history: 'M12 7v5l3 2M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4',
+    progress: 'M4 19V5M4 19h16M8 15l3-4 3 2 5-6',
+    b_weight: 'M5 5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 12a4 4 0 0 1 8 0M12 12l2-3',
+    b_fat: 'M12 5.5h.01M6 17h.01M18 17h.01M12 7.5l-5 8M12 7.5l5 8M8 17h8',
+    b_visceral: 'M9 3v4c0 3-4 4-4 8a5 5 0 0 0 10 0c0-2-1-3-3-4V3',
+    b_muscle: 'M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12',
+    b_bone: 'M7 9a2 2 0 1 1 2-2l6 6a2 2 0 1 1 2 2 2 2 0 1 1-2 2l-6-6a2 2 0 1 1-2-2',
+    b_water: 'M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z',
+    b_bmi: 'M3 9h18v6H3zM7 9v3M11 9v2M15 9v3M19 9v2',
+    palette: 'M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.6-.2-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-4.4-4-8.3-9-8.3zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01',
+    body: 'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 21l1.5-9L12 10l4.5 2L18 21M8 12h8'
+  };
+  function Icon(p) { return h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, h('path', { d: ICONS[p.n] })); }
+
+  function Stepper(p) {
+    function set(v) { v = Math.round(v * 100) / 100; if (v < 0) v = 0; p.onChange(v); }
+    var cur = Number(p.value) || 0;
+    return h('div', { className: 'stp' },
+      h('button', { className: 'stp-b', 'aria-label': 'ลด ' + p.label, onClick: function () { set(cur - p.step); } }, '−'),
+      h('input', { className: 'stp-v', type: 'text', inputMode: 'decimal', 'aria-label': p.label, value: p.value,
+        onChange: function (e) { var t = e.target.value.replace(',', '.'); if (t === '' || /^\d*\.?\d*$/.test(t)) p.onChange(t); },
+        onBlur: function () { set(cur); } }),
+      h('button', { className: 'stp-b', 'aria-label': 'เพิ่ม ' + p.label, onClick: function () { set(cur + p.step); } }, '+')
+    );
+  }
+
+  function ConfirmBtn(p) {
+    var _s = useState(false), ask = _s[0], setAsk = _s[1];
+    useEffect(function () { if (!ask) return; var id = setTimeout(function () { setAsk(false); }, 3000); return function () { clearTimeout(id); }; }, [ask]);
+    return h('button', { className: p.className || 'btn sm danger', onClick: function () { if (ask) { setAsk(false); p.onConfirm(); } else setAsk(true); } }, ask ? p.confirmLabel : p.label);
+  }
+
+  function LineChart(p) {
+    var W = 340, H = 210, L = 36, R = 22, T = 22, B = 30, pw = W - L - R, ph = H - T - B, n = p.labels.length;
+    var ys = []; p.series.forEach(function (s) { s.pts.forEach(function (v) { if (v != null) ys.push(v); }); });
+    if (!ys.length) return null;
+    var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+    if (lo === hi) { lo -= 1; hi += 1; }
+    var pad = (hi - lo) * 0.15; lo -= pad; hi += pad;
+    if (p.int) { lo = Math.floor(lo); hi = Math.ceil(hi); if (hi - lo < 3) hi = lo + 3; }
+    function X(i) { return L + (n === 1 ? pw / 2 : pw * i / (n - 1)); }
+    function Y(v) { return T + ph * (1 - (v - lo) / (hi - lo)); }
+    var ticks = [0, 1, 2, 3].map(function (k) { return lo + (hi - lo) * k / 3; });
+    var step = n > 6 ? 2 : 1;
+    return h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': p.label, style: { display: 'block', fontFamily: 'var(--f-body)' } },
+      ticks.map(function (t, k) { return h('g', { key: 't' + k }, h('line', { x1: L, x2: W - R, y1: Y(t), y2: Y(t), style: { stroke: 'var(--line)' }, strokeWidth: 1 }), h('text', { x: L - 6, y: Y(t) + 4, textAnchor: 'end', fontSize: 11, style: { fill: 'var(--soft)' } }, p.fmt ? p.fmt(t) : Math.round(t * 10) / 10)); }),
+      (p.markers || []).map(function (m, k) {
+        var x = X(m.i) - (n > 1 ? pw / (n - 1) / 2 : 0);
+        return h('g', { key: 'm' + k }, h('line', { x1: x, x2: x, y1: T - 4, y2: T + ph, style: { stroke: 'var(--c2)' }, strokeWidth: 1.5, strokeDasharray: '4 3' }), h('text', { x: x, y: T - 8, textAnchor: 'middle', fontSize: 11, fontWeight: 700, style: { fill: 'var(--c2)' } }, m.label));
+      }),
+      p.series.map(function (s, si) {
+        var pts = []; s.pts.forEach(function (v, i) { if (v != null) pts.push([X(i), Y(v)]); });
+        return h('g', { key: 's' + si },
+          h('polyline', { points: pts.map(function (q) { return q.join(','); }).join(' '), fill: 'none', style: { stroke: s.color }, strokeWidth: 2.5, strokeLinejoin: 'round', strokeLinecap: 'round' }),
+          pts.map(function (q, i) { return h('circle', { key: i, cx: q[0], cy: q[1], r: 3.5, style: { fill: 'var(--card)', stroke: s.color }, strokeWidth: 2.5 }); }));
+      }),
+      p.labels.map(function (l, i) { return (i % step === 0 || i === n - 1) ? h('text', { key: 'x' + i, x: X(i), y: H - 10, textAnchor: 'middle', fontSize: 11, style: { fill: 'var(--soft)' } }, l) : null; })
+    );
+  }
+
+  /* ---------- Home (FR-04) ---------- */
+function Home(p) {
+    var S = p.S, pr = activeProg(S);
+    var _c = useState(null), chosen = _c[0], setChosen = _c[1];
+    var nd = nextDay(S), wk = weekInfo(S);
+    var day = pr ? (pr.days.filter(function (d) { return d.id === chosen; })[0] || nd) : null;
+    var last = S.sessions[S.sessions.length - 1], lb = S.body[S.body.length - 1];
+    var goal = pr ? Math.min(7, Math.max(1, pr.days.length)) : 3, doneN = wk.sessions.length;
+    return h('div', { className: 'screen' },
+      h('div', { className: 'row between' }, h('div', null, h('h1', { className: 'page-title' }, 'RepUp'), h('p', { className: 'sub' }, 'วันนี้ ' + fdate(dayKey(0)))),
+        h('button', { className: 'icon-btn', 'aria-label': 'เปลี่ยนธีม', onClick: p.onTheme }, h(Icon, { n: 'palette' }))),
+      p.theme === 'sweet' ? h('section', { className: 'card cute-hero' }, h('span', { className: 'mascot-float' }, h(Mascot, { size: 72 })), h('div', null, h('p', { className: 'big' }, 'วันนี้ก็สู้ ๆ นะ 💪'), h('p', { className: 'sub' }, 'ยกทีละเซต เก่งขึ้นทีละนิด 🌸'))) : null,
+      S.draft ? h('section', { className: 'card', style: { marginTop: 14, borderColor: 'var(--ink)', borderWidth: 2 } },
+        h('p', { className: 'sub' }, 'มี Workout ที่ยังทำไม่เสร็จ'),
+        h('p', { className: 'big' }, S.draft.dayName + ' · ' + fdate(S.draft.date)),
+        h('div', { className: 'row', style: { marginTop: 10 } },
+          h('button', { className: 'btn lime grow', onClick: p.onResume }, 'ทำต่อ'),
+          h(ConfirmBtn, { label: 'ยกเลิก', confirmLabel: 'ยืนยันลบ?', onConfirm: p.onDiscard }))) : null,
+      h('div', { className: 'week', 'aria-label': 'สัปดาห์นี้' }, wk.days.map(function (iso, i) {
+        var did = wk.sessions.some(function (x) { return x.date === iso; });
+        return h('div', { key: iso, className: 'wd' + (iso === wk.today ? ' today' : '') }, h('span', null, WD[i]), h('b', null, parseInt(iso.split('-')[2], 10)), h('i', { className: did ? 'on' : '', 'aria-label': did ? 'ฝึกแล้ว' : undefined }));
+      })),
+      h('section', { className: 'card', style: { marginTop: 8 } },
+        h('div', { className: 'row between' }, h('div', null, h('span', { className: 'wk-big' }, wk.mins), h('span', { className: 'sub' }, ' นาทีรวมสัปดาห์นี้')), h('span', { className: 'chip' }, 'Workouts ' + doneN + '/' + goal)),
+        h('div', { className: 'segs', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': goal, 'aria-valuenow': Math.min(doneN, goal) }, Array.apply(null, Array(goal)).map(function (_, i) { return h('i', { key: i, className: 'seg' + (i < doneN ? ' on' : '') }); }))),
+      !pr || !day ? h('section', { className: 'card', style: { marginTop: 14 } }, h('p', { className: 'empty' }, 'ยังไม่มีโปรแกรม ไปสร้างที่แท็บ “โปรแกรม” ก่อนนะ')) :
+      h('section', { className: 'card', style: { marginTop: 14 } },
+        h('p', { className: 'sub' }, 'โปรแกรมที่ใช้อยู่ · ' + pr.name),
+        h('div', { className: 'row wrap', style: { margin: '8px 0 4px' }, role: 'group', 'aria-label': 'เลือกวันฝึก' },
+          pr.days.map(function (d) { return h('button', { key: d.id, className: 'pill', 'aria-pressed': d.id === day.id, onClick: function () { setChosen(d.id); } }, d.name); })),
+        h('p', { className: 'sub' }, day.id === (nd && nd.id) ? 'วันถัดไปตามลำดับโปรแกรม' : 'เลือกเอง'),
+        h('div', { className: 'tiles' },
+          h('div', { className: 'tile' }, h('b', null, REST_SEC + ' วิ'), h('small', null, 'พักระหว่างเซต')),
+          h('div', { className: 'tile' }, h('b', null, '+' + fmt(INC) + ' kg'), h('small', null, 'เมื่อครบเป้า')),
+          h('div', { className: 'tile' }, h('b', null, '~' + daySets(day) * MIN_PER_SET + ' นาที'), h('small', null, daySets(day) + ' Sets'))),
+        h('div', { style: { margin: '6px 0 12px' } }, day.exercises.length ? day.exercises.map(function (ex) {
+          return h('div', { key: ex.id, className: 'ex-li' }, h('span', null, ex.name), h('span', null, ex.sets + '×' + ex.reps + ' · ' + fmt(ex.weight) + ' kg'));
+        }) : h('p', { className: 'empty' }, 'วันนี้ยังไม่มีท่า เพิ่มท่าที่แท็บ “โปรแกรม”')),
+        h('button', { className: 'btn lime full', disabled: !day.exercises.length || !!S.draft, onClick: function () { p.onStart(day); } }, S.draft ? 'จบ Workout ที่ค้างอยู่ก่อน' : 'เริ่ม Workout')),
+      last ? h('section', { className: 'card' },
+        h('p', { className: 'sub' }, 'Workout ล่าสุด'),
+        h('p', { className: 'big' }, last.dayName + ' · ' + fdate(last.date)),
+        h('p', { className: 'sub' }, last.exercises.length + ' ท่า · Target Achieved ' + last.exercises.filter(function (e) { return e.achieved; }).length + ' ท่า' + (last.durationSec ? ' · ' + Math.round(last.durationSec / 60) + ' นาที' : ''))) : null,
+      lb ? h('section', { className: 'card' },
+        h('p', { className: 'sub' }, 'องค์ประกอบร่างกายล่าสุด · ' + fdate(lb.date)),
+        h('div', { className: 'row', style: { marginTop: 6 } },
+          h('div', { className: 'metric' }, h('b', null, lb.weight != null ? fmt(lb.weight) : '–'), h('small', null, 'น้ำหนัก kg')),
+          h('div', { className: 'metric' }, h('b', null, lb.fat != null ? fmt(lb.fat) : '–'), h('small', null, 'Body Fat %')),
+          h('div', { className: 'metric' }, h('b', null, lb.muscle != null ? fmt(lb.muscle) : '–'), h('small', null, 'Muscle kg')))) : null
+    );
+  }
+
+    /* ---------- Plan (FR-01, FR-02, FR-03) ---------- */
+  var COMMON = ['Dumbbell Bench Press', 'Barbell Bench Press', 'Incline Press', 'Shoulder Press', 'Lateral Raise', 'Triceps Pushdown', 'Lat Pulldown', 'Seated Row', 'Pull Up', 'Biceps Curl', 'Squat', 'Leg Press', 'Leg Curl', 'Romanian Deadlift', 'Calf Raise'];
+
+  function ProgramEditor(p) {
+    var S = p.S, pr = S.programs.filter(function (x) { return x.id === p.id; })[0];
+    if (!pr) return null;
+    var ed = function (fn) { p.edit(pr.id, fn); };
+    return h('div', { className: 'screen' },
+      h('div', { className: 'row' }, h('button', { className: 'icon-btn', onClick: p.onBack, 'aria-label': 'กลับ' }, '←'), h('h1', { className: 'topbar-title' }, 'แก้ไขโปรแกรม')),
+      h('section', { className: 'card', style: { marginTop: 12 } },
+        h('label', { className: 'lbl', htmlFor: 'pname' }, 'ชื่อโปรแกรม'),
+        h('input', { id: 'pname', className: 'inp', value: pr.name, onChange: function (e) { var v = e.target.value; ed(function (x) { x.name = v; }); } }),
+        h('div', { className: 'row wrap', style: { marginTop: 10 } },
+          S.activeId === pr.id ? h('span', { className: 'chip dark' }, 'โปรแกรมที่ใช้อยู่') : h('button', { className: 'btn sm lime', onClick: function () { p.setActive(pr.id); } }, 'ตั้งเป็นโปรแกรมที่ใช้'),
+          h(ConfirmBtn, { label: 'ลบโปรแกรม', confirmLabel: 'ยืนยันลบ?', onConfirm: function () { p.removeProg(pr.id); } }))),
+      h('datalist', { id: 'exlist' }, COMMON.map(function (n) { return h('option', { key: n, value: n }); })),
+      pr.days.map(function (d, di) {
+        return h('section', { key: d.id, className: 'card day-card' },
+          h('div', { className: 'row' },
+            h('div', { className: 'field' }, h('label', { className: 'lbl', htmlFor: 'dn' + d.id }, 'วันที่ ' + (di + 1) + ' · ชื่อวันฝึก (Training Day)'),
+              h('input', { id: 'dn' + d.id, className: 'inp', value: d.name, onChange: function (e) { var v = e.target.value; ed(function (x) { x.days[di].name = v; }); } }))),
+          d.exercises.map(function (ex, ei) {
+            function setEx(k, v) { ed(function (x) { x.days[di].exercises[ei][k] = v; }); }
+            return h('div', { key: ex.id, className: 'ex-edit' },
+              h('div', { className: 'row' },
+                h('div', { className: 'field' }, h('label', { className: 'lbl', htmlFor: 'en' + ex.id }, 'ท่า (Exercise)'),
+                  h('input', { id: 'en' + ex.id, className: 'inp', list: 'exlist', value: ex.name, placeholder: 'ชื่อท่า', onChange: function (e) { setEx('name', e.target.value); } })),
+                h('button', { className: 'icon-btn', style: { marginTop: 16 }, 'aria-label': 'ลบท่า ' + ex.name, onClick: function () { ed(function (x) { x.days[di].exercises.splice(ei, 1); }); } }, '✕')),
+              h('div', { className: 'row', style: { marginTop: 8 } },
+                [['sets', 'Sets', 'numeric'], ['reps', 'Target Reps', 'numeric'], ['weight', 'Weight (kg)', 'decimal']].map(function (f) {
+                  return h('div', { key: f[0], className: 'field' }, h('label', { className: 'lbl', htmlFor: f[0] + ex.id }, f[1]),
+                    h('input', { id: f[0] + ex.id, className: 'inp', inputMode: f[2], value: ex[f[0]], onChange: function (e) { var t = e.target.value.replace(',', '.'); if (t === '' || /^\d*\.?\d*$/.test(t)) setEx(f[0], t === '' ? '' : (f[0] === 'weight' ? t : Number(t))); } }));
+                })));
+          }),
+          h('div', { className: 'row wrap', style: { marginTop: 12 } },
+            h('button', { className: 'btn sm ghost', onClick: function () { ed(function (x) { x.days[di].exercises.push(mkEx('', 3, 10, 0)); }); } }, '+ เพิ่มท่า'),
+            h('button', { className: 'btn sm ghost', disabled: di === 0, onClick: function () { ed(function (x) { var t = x.days[di]; x.days[di] = x.days[di - 1]; x.days[di - 1] = t; }); } }, '↑ เลื่อนขึ้น'),
+            h(ConfirmBtn, { label: 'ลบวันนี้', confirmLabel: 'ยืนยันลบ?', onConfirm: function () { ed(function (x) { x.days.splice(di, 1); }); } })));
+      }),
+      h('button', { className: 'btn ghost full', style: { marginTop: 12 }, onClick: function () { ed(function (x) { x.days.push({ id: uid(), name: 'Day ' + (x.days.length + 1), exercises: [] }); }); } }, '+ เพิ่มวันฝึก'),
+      h('p', { className: 'sub', style: { marginTop: 10 } }, 'ประวัติเชื่อมกับ “ชื่อท่า” ถ้าเปลี่ยนชื่อท่า ประวัติเดิมจะไม่ตามไปด้วย')
+    );
+  }
+
+function Ring(p) {
+    var R = 26, C = 2 * Math.PI * R, pct = Math.max(0, Math.min(100, p.pct));
+    return h('div', { style: { position: 'relative', width: 64, height: 64, flex: 'none' }, role: 'img', 'aria-label': 'ความคืบหน้าสัปดาห์นี้ ' + pct + '%' },
+      h('svg', { viewBox: '0 0 64 64', width: 64, height: 64, 'aria-hidden': true },
+        h('circle', { cx: 32, cy: 32, r: R, fill: 'none', style: { stroke: 'var(--chip)' }, strokeWidth: 7 }),
+        h('circle', { cx: 32, cy: 32, r: R, fill: 'none', style: { stroke: 'var(--cta)' }, strokeWidth: 7, strokeLinecap: 'round', strokeDasharray: C, strokeDashoffset: C * (1 - pct / 100), transform: 'rotate(-90 32 32)' })),
+      h('b', { className: 'head', style: { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 } }, pct + '%'));
+  }
+
+  function Plan(p) {
+    var S = p.S, wk = weekInfo(S);
+    var _o = useState(null), open = _o[0], setOpen = _o[1];
+    var _n = useState(''), nm = _n[0], setNm = _n[1];
+    if (open && S.programs.some(function (x) { return x.id === open; })) {
+      return h(ProgramEditor, { S: S, id: open, edit: p.edit, setActive: p.setActive, removeProg: function (id) { p.removeProg(id); setOpen(null); }, onBack: function () { setOpen(null); } });
+    }
+    return h('div', { className: 'screen' },
+      h('h1', { className: 'page-title' }, 'โปรแกรมฝึก'),
+      h('p', { className: 'sub' }, 'สร้าง แก้ไข และกำหนดวันฝึก ท่า Sets Reps และ Weight'),
+      S.programs.map(function (pr) {
+        var isActive = S.activeId === pr.id, goal = Math.min(7, Math.max(1, pr.days.length));
+        var pct = isActive ? Math.round(Math.min(wk.sessions.length, goal) / goal * 100) : 0;
+        return h('section', { key: pr.id, className: 'card', style: { marginTop: 12 } },
+          h('div', { className: 'row' },
+            isActive ? h(Ring, { pct: pct }) : null,
+            h('div', { className: 'grow' }, h('h2', { className: 'big' }, pr.name || '(ไม่มีชื่อ)'), h('p', { className: 'sub' }, pr.days.length + ' วันฝึก · ' + pr.days.reduce(function (t, d) { return t + d.exercises.length; }, 0) + ' ท่า' + (isActive ? ' · สัปดาห์นี้ ' + Math.min(wk.sessions.length, goal) + '/' + goal + ' วัน' : ''))),
+            isActive ? h('span', { className: 'chip dark' }, 'ใช้อยู่') : null),
+          isActive ? pr.days.map(function (d, di) {
+            var ms = dayMuscles(d);
+            return h('div', { key: d.id, className: 'pd-card' },
+              h('div', { className: 'row between' }, h('span', { className: 'sub' }, 'วันที่ ' + (di + 1)), h('span', { className: 'sub' }, '~' + daySets(d) * MIN_PER_SET + ' นาที')),
+              h('h3', { className: 'head', style: { fontSize: 18 } }, d.name || '(ไม่มีชื่อ)'),
+              ms.length ? h('div', { className: 'sets-line' }, ms.map(function (m) { return h('span', { key: m, className: 'chip' }, m); })) : null,
+              h('div', { className: 'row between', style: { marginTop: 8 } }, h('span', { className: 'sub' }, d.exercises.length + ' ท่า · ' + daySets(d) + ' Sets'),
+                h('button', { className: 'btn sm lime', disabled: !d.exercises.length || !!S.draft, onClick: function () { p.onStart(d); } }, 'เริ่มวันนี้ →')));
+          }) : null,
+          h('div', { className: 'row wrap', style: { marginTop: 12 } },
+            h('button', { className: 'btn sm', onClick: function () { setOpen(pr.id); } }, 'เปิดและแก้ไข'),
+            isActive ? null : h('button', { className: 'btn sm ghost', onClick: function () { p.setActive(pr.id); } }, 'ตั้งเป็นโปรแกรมที่ใช้')));
+      }),
+      h('section', { className: 'card', style: { marginTop: 12 } },
+        h('label', { className: 'lbl', htmlFor: 'newp' }, 'สร้างโปรแกรมใหม่'),
+        h('div', { className: 'row' },
+          h('input', { id: 'newp', className: 'inp', value: nm, placeholder: 'ชื่อโปรแกรม', onChange: function (e) { setNm(e.target.value); } }),
+          h('button', { className: 'btn sm lime', disabled: !nm.trim(), onClick: function () { var id = p.addProg(nm.trim()); setNm(''); setOpen(id); } }, 'สร้าง'))),
+      h('h2', { className: 'sec' }, 'เครื่องมือทดสอบ'),
+      h('section', { className: 'card' },
+        h('p', { className: 'sub' }, 'ใช้ดูหน้าประวัติและความก้าวหน้าโดยไม่ต้องเล่นจริงหลายครั้ง'),
+        h('div', { className: 'row wrap', style: { marginTop: 10 } },
+          h(ConfirmBtn, { className: 'btn sm ghost', label: 'ใส่ข้อมูลตัวอย่าง', confirmLabel: 'แทนที่ข้อมูลเดิม?', onConfirm: p.sample }),
+          h(ConfirmBtn, { label: 'ล้างข้อมูลทั้งหมด', confirmLabel: 'ยืนยันล้าง?', onConfirm: p.reset })))
+    );
+  }
+
+  /* ---------- Logger (FR-05 to FR-08, FR-11, FR-12) ---------- */
+  function initOpen(d) {
+    var m = {}, firstInc = -1;
+    d.exercises.forEach(function (e, i) { var any = e.sets.some(function (x) { return x.done; }), all = e.sets.every(function (x) { return x.done; }); if (any) m[i] = true; if (!all && firstInc < 0) firstInc = i; });
+    if (firstInc >= 0) m[firstInc] = true;
+    return m;
+  }
+  function Logger(p) {
+    var S = p.S, d = S.draft;
+    var _o = useState(function () { return d ? initOpen(d) : {}; }), open = _o[0], setOpen = _o[1];
+    var _n = useState(Date.now()), now = _n[0], setNow = _n[1];
+    var _r = useState(0), restEnd = _r[0], setRestEnd = _r[1];
+    var _a = useState(false), adding = _a[0], setAdding = _a[1];
+    var _m = useState(''), newName = _m[0], setNewName = _m[1];
+    useEffect(function () { var id = setInterval(function () { setNow(Date.now()); }, 500); return function () { clearInterval(id); }; }, []);
+    if (!d) return null;
+    function setSet(ei, si, patch) {
+      p.editDraft(function (dr) { for (var k in patch) dr.exercises[ei].sets[si][k] = patch[k]; });
+      if (patch.done === true) {
+        setRestEnd(Date.now() + REST_SEC * 1000);
+        var ex = d.exercises[ei];
+        if (ex.sets.every(function (x, k) { return k === si ? true : x.done; })) {
+          for (var j = ei + 1; j < d.exercises.length; j++) if (!d.exercises[j].sets.every(function (x) { return x.done; })) { var o = {}; for (var q in open) o[q] = open[q]; o[j] = true; setOpen(o); break; }
+        }
+      }
+    }
+    function toggle(i) { var o = {}; for (var q in open) o[q] = open[q]; o[i] = !o[i]; setOpen(o); }
+    var paused = !!d.pausedAt, elapsed = elapsedOf(d, now);
+    var total = d.exercises.reduce(function (t, e) { return t + e.sets.length; }, 0), done = d.exercises.reduce(function (t, e) { return t + e.sets.filter(function (x) { return x.done; }).length; }, 0);
+    var restLeft = restEnd ? Math.ceil((restEnd - now) / 1000) : 0, showRest = restEnd && restLeft > -3;
+    return h('div', { className: 'flow' },
+      h('div', { className: 'topbar' },
+        h('button', { className: 'icon-btn', onClick: p.onExit, 'aria-label': 'ออก (บันทึกร่างไว้)' }, '✕'),
+        h('h1', { className: 'topbar-title' }, d.dayName + ' · ' + fdate(d.date)),
+        h('button', { className: 'btn sm lime', onClick: p.onFinish }, 'เสร็จสิ้น')),
+      h('div', { className: 'screen' },
+        h('section', { className: 'card timer-card' },
+          h('div', { className: 'row between' }, h('b', { className: 'timer' + (paused ? ' paused' : ''), role: 'timer', 'aria-label': 'เวลาที่ฝึก' }, fmtClock(elapsed)), h('span', { className: 'chip' + (paused ? ' warn' : '') }, paused ? 'หยุดพักอยู่' : done + '/' + total + ' Set')),
+          h('div', { className: 'segs', style: { marginBottom: 0 }, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': done }, h('i', { className: 'seg on', style: { flex: 'none', width: (total ? Math.round(done / total * 100) : 0) + '%', minWidth: done ? 8 : 0 } }), h('i', { className: 'seg' }))),
+        d.exercises.map(function (ex, ei) {
+          var prev = lastSets(S, ex.name), st = liveStatus(ex), isOpen = !!open[ei];
+          return h('section', { key: ex.exId, className: 'card ex-card' },
+            h('button', { className: 'ex-head', 'aria-expanded': isOpen, onClick: function () { toggle(ei); } },
+              h('span', { className: 'bar ' + (st.k === 'ok' ? 'ok' : st.k === 'part' ? 'warn' : st.k === 'prog' ? 'prog' : '') }),
+              h('span', { className: 'grow' }, h('span', { className: 'ex-name', style: { display: 'block' } }, ex.name || '(ไม่มีชื่อ)'),
+                h('span', { className: 'dots' }, ex.sets.map(function (x, k) { return h('i', { key: k, className: 'dot' + (x.done ? ' on' : '') }); }), h('span', { className: 'sub' }, ' เป้า ' + ex.target.reps + ' reps × ' + ex.target.sets))),
+              h('span', { 'aria-hidden': true }, isOpen ? '▲' : '▼')),
+            isOpen ? h('div', { style: { padding: '0 2px' } },
+              h('p', { className: 'prev' }, prev ? 'ครั้งก่อน (' + fdate(prev.date) + '): ' + prev.sets.map(function (s) { return fmt(s.weight) + 'kg×' + s.reps; }).join(' · ') : 'ยังไม่เคยทำท่านี้'),
+              h('div', { className: 'set-head' }, h('span', null, 'น้ำหนัก (kg)'), h('span', null, 'Reps')),
+              ex.sets.map(function (s, si) {
+                return h('div', { key: si },
+                  h('div', { className: 'set-row' },
+                    h('button', { className: 'setb' + (s.done ? ' on' : ''), 'aria-pressed': s.done, 'aria-label': 'Set ' + (si + 1) + (s.done ? ' เสร็จแล้ว' : ' ยังไม่เสร็จ'), onClick: function () { setSet(ei, si, { done: !s.done }); } }, s.done ? '✓' : String(si + 1)),
+                    h(Stepper, { value: s.weight, step: INC, label: 'น้ำหนัก Set ' + (si + 1), onChange: function (v) { setSet(ei, si, { weight: v }); } }),
+                    h(Stepper, { value: s.reps, step: 1, label: 'Reps Set ' + (si + 1), onChange: function (v) { setSet(ei, si, { reps: v }); } })),
+                  s.done ? h('div', { className: 'eff-row', role: 'group', 'aria-label': 'ความหนัก Set ' + (si + 1) },
+                    h('span', { className: 'sub' }, 'ความหนัก'),
+                    ['E', 'M', 'H'].map(function (k) { return h('button', { key: k, className: 'eff' + (s.eff === k ? ' on' : ''), 'aria-pressed': s.eff === k, onClick: function () { setSet(ei, si, { eff: s.eff === k ? '' : k }); } }, EFF[k]); })) : null);
+              }),
+              h('div', { className: 'row', style: { marginTop: 4 } },
+                h('button', { className: 'link-btn', onClick: function () { p.editDraft(function (dr) { var ss = dr.exercises[ei].sets; var l = ss[ss.length - 1]; ss.push({ weight: l ? l.weight : 0, reps: l ? l.reps : ex.target.reps, done: false, eff: '' }); }); } }, '+ เพิ่ม Set'),
+                ex.sets.length > 1 ? h('button', { className: 'link-btn', onClick: function () { p.editDraft(function (dr) { dr.exercises[ei].sets.pop(); }); } }, 'ลบ Set สุดท้าย') : null),
+              h('input', { className: 'inp', style: { marginTop: 6 }, value: ex.note || '', placeholder: 'โน้ตของท่านี้…', 'aria-label': 'โน้ต ' + ex.name, onChange: function (e) { var v = e.target.value; p.editDraft(function (dr) { dr.exercises[ei].note = v; }); } }),
+              st.k === 'none' ? h('div', { className: 'status' }, 'ยังไม่ได้บันทึก Set') :
+              st.k === 'prog' ? h('div', { className: 'status' }, 'บันทึกแล้ว ' + st.done + '/' + st.total + ' Set') :
+              st.k === 'ok' ? h('div', { className: 'status ok' }, '✓ Target Achieved · ครบ ' + ex.target.reps + ' reps ทุก Set จะเสนอเพิ่มน้ำหนักตอนจบ Workout') :
+              h('div', { className: 'status warn' }, st.short ? 'ยังทำไม่ครบ ' + ex.target.sets + ' Set · คงน้ำหนักเดิมรอบถัดไป' : 'ยังไม่ถึง ' + ex.target.reps + ' reps ที่ Set ' + st.below.join(', ') + ' · คงน้ำหนักเดิมรอบถัดไป')) : null);
+        })),
+      showRest ? h('div', { className: 'rest-bar', role: 'status' },
+        h('span', null, restLeft > 0 ? 'พัก ' : 'พักครบแล้ว — ไปเซตต่อไป '), restLeft > 0 ? h('b', { className: 'timer', style: { fontSize: 22 } }, fmtClock(restLeft)) : null,
+        h('span', { className: 'grow' }),
+        restLeft > 0 ? h('button', { className: 'btn sm ghost', onClick: function () { setRestEnd(restEnd + 30000); } }, '+30 วิ') : null,
+        h('button', { className: 'btn sm', onClick: function () { setRestEnd(0); } }, restLeft > 0 ? 'ข้าม' : 'ปิด')) : null,
+      h('div', { className: 'logbar' },
+        h('button', { className: 'btn ghost grow', onClick: function () { setRestEnd(Date.now() + REST_SEC * 1000); } }, '⏱ พัก'),
+        h('button', { className: 'btn ghost grow', onClick: function () { p.editDraft(function (dr) { if (dr.pausedAt) { dr.pausedMs = (dr.pausedMs || 0) + (Date.now() - dr.pausedAt); dr.pausedAt = null; } else dr.pausedAt = Date.now(); }); } }, paused ? '▶ ต่อ' : '⏸ หยุด'),
+        h('button', { className: 'btn ghost grow', onClick: function () { setAdding(true); } }, '+ ท่า')),
+      adding ? h(React.Fragment, null, h('div', { className: 'sheet-back', onClick: function () { setAdding(false); } }),
+        h('section', { className: 'sheet short', role: 'dialog', 'aria-label': 'เพิ่มท่า' },
+          h('div', { className: 'sheet-head' }, h('h2', { className: 'head grow', style: { fontSize: 18 } }, 'เพิ่มท่าใน Workout นี้'), h('button', { className: 'icon-btn', onClick: function () { setAdding(false); }, 'aria-label': 'ปิด' }, '✕')),
+          h('div', { style: { padding: '12px 14px' } },
+            h('label', { className: 'lbl', htmlFor: 'addex' }, 'ชื่อท่า'),
+            h('input', { id: 'addex', className: 'inp', list: 'exlist2', value: newName, placeholder: 'เช่น Lateral Raise', onChange: function (e) { setNewName(e.target.value); } }),
+            h('datalist', { id: 'exlist2' }, COMMON.map(function (n) { return h('option', { key: n, value: n }); })),
+            h('button', { className: 'btn lime full', style: { marginTop: 12 }, disabled: !newName.trim(), onClick: function () {
+              var nmx = newName.trim(); setNewName(''); setAdding(false);
+              var pv = lastSets(S, nmx), w = pv ? maxW(pv.sets) : 0, rp = pv ? Number(pv.sets[0].reps) : 10, cnt = pv ? pv.sets.length : 3;
+              p.editDraft(function (dr) { var sets = []; for (var i = 0; i < cnt; i++) sets.push({ weight: w, reps: rp, done: false, eff: '' }); dr.exercises.push({ exId: uid(), name: nmx, target: { sets: cnt, reps: rp }, sets: sets, note: '' }); });
+              setOpen(function (o) { var n2 = {}; for (var q in o) n2[q] = o[q]; n2[d.exercises.length] = true; return n2; });
+            } }, 'เพิ่มท่า')))) : null
+    );
+  }
+
+  /* ---------- Summary + overload suggestion (FR-11, FR-12) ---------- */
+  function shareText(s) {
+    var L = ['Workout ' + s.dayName + ' · ' + fdate(s.date) + (s.durationSec ? ' · ' + Math.round(s.durationSec / 60) + ' นาที' : '')];
+    s.exercises.forEach(function (e) { L.push('- ' + e.name + ': ' + e.sets.map(function (x) { return fmt(x.weight) + '×' + x.reps; }).join(' / ') + (e.achieved ? ' ✓' : '')); });
+    L.push('Volume ' + fmt(s.exercises.reduce(function (t, e) { return t + volume(e.sets); }, 0)) + ' kg');
+    return L.join('\n');
+  }
+  function Summary(p) {
+    var S = p.S, s = S.sessions.filter(function (x) { return x.id === p.sid; })[0];
+    if (!s) return null;
+    var vol = s.exercises.reduce(function (t, e) { return t + volume(e.sets); }, 0), nsets = s.exercises.reduce(function (t, e) { return t + e.sets.length; }, 0), reps = s.exercises.reduce(function (t, e) { return t + e.sets.reduce(function (a, x) { return a + (Number(x.reps) || 0); }, 0); }, 0);
+    var saved = !!S.decisions['routine:' + s.id];
+    return h('div', { className: 'flow' },
+      h('div', { className: 'screen' },
+        h('h1', { className: 'page-title' }, 'สรุป Workout'),
+        h('p', { className: 'sub' }, s.dayName + ' · ' + fdate(s.date)),
+        h('div', { className: 'row', style: { margin: '12px 0' } },
+          h('div', { className: 'metric' }, h('b', null, fmt(vol)), h('small', null, 'Volume kg')),
+          h('div', { className: 'metric' }, h('b', null, reps), h('small', null, 'Reps')),
+          h('div', { className: 'metric' }, h('b', null, nsets), h('small', null, 'Sets')),
+          h('div', { className: 'metric' }, h('b', null, s.durationSec ? Math.max(1, Math.round(s.durationSec / 60)) : '–'), h('small', null, 'นาที'))),
+        s.exercises.map(function (ex) {
+          var key = s.id + ':' + ex.exId, dec = S.decisions[key], cur = maxW(ex.sets), nxt = cur + INC;
+          return h('section', { key: ex.exId, className: 'card' },
+            h('div', { className: 'row between' }, h('h2', { className: 'ex-name' }, ex.name), ex.achieved ? h('span', { className: 'chip ok' }, '✓ Target Achieved') : h('span', { className: 'chip warn' }, 'ยังไม่ครบ')),
+            h('div', { className: 'tbl-wrap' }, h('table', { className: 'cmp' },
+              h('thead', null, h('tr', null, h('th', null, 'Set'), h('th', null, 'น้ำหนัก'), h('th', null, 'Reps'), h('th', null, 'ความหนัก'))),
+              h('tbody', null, ex.sets.map(function (x, i) { return h('tr', { key: i }, h('td', null, i + 1), h('td', null, fmt(x.weight) + ' kg'), h('td', null, x.reps), h('td', null, x.eff ? EFF[x.eff] : '–')); })))),
+            ex.note ? h('p', { className: 'sub', style: { marginTop: 6 } }, '📝 ' + ex.note) : null,
+            ex.achieved ? h('div', { className: 'sug' },
+              dec === 'inc' ? h('p', null, h('b', null, 'เพิ่มน้ำหนักเป็น ' + fmt(nxt) + ' kg แล้ว'), ' ประวัติที่ ' + fmt(cur) + ' kg ยังอยู่ครบ และ Progress ใหม่จะเริ่มที่ ' + fmt(nxt) + ' kg') :
+              dec === 'keep' ? h('p', null, h('b', null, 'คงน้ำหนักเดิม ' + fmt(cur) + ' kg'), ' ในรอบถัดไป') :
+              h('div', null, h('p', null, h('b', null, 'ทำครบทุก Set แล้ว'), ' เสนอให้เพิ่มเป็น ' + fmt(nxt) + ' kg ใน Workout ถัดไป'),
+                h('div', { className: 'row wrap', style: { marginTop: 10 } },
+                  h('button', { className: 'btn sm lime', onClick: function () { p.onDecide(s, ex, 'inc'); } }, 'เพิ่มเป็น ' + fmt(nxt) + ' kg'),
+                  h('button', { className: 'btn sm ghost', onClick: function () { p.onDecide(s, ex, 'keep'); } }, 'คงน้ำหนักเดิม')))) :
+            h('p', { className: 'sub', style: { marginTop: 8 } }, 'คงน้ำหนัก ' + fmt(cur) + ' kg ในรอบถัดไป จนกว่าจะครบ ' + ex.target.reps + ' reps ทุก Set'));
+        }),
+        h('div', { className: 'row wrap', style: { marginTop: 14 } },
+          h('button', { className: 'btn ghost grow', onClick: function () { p.onShare(shareText(s)); } }, '↗ แชร์สรุป'),
+          h('button', { className: 'btn ghost grow', disabled: saved, onClick: function () { p.onRoutine(s); } }, saved ? '✓ บันทึกเป็นวันฝึกแล้ว' : 'บันทึกเป็นวันฝึก')),
+        h('button', { className: 'btn full', style: { marginTop: 10 }, onClick: p.onDone }, 'กลับหน้าหลัก')));
+  }
+
+  /* ---------- History (FR-09): comparison tables ---------- */
+  function arrowOf(cur, prev) {
+    if (!prev) return null;
+    var wa = Number(cur.weight), wb = Number(prev.weight), ra = Number(cur.reps), rb = Number(prev.reps);
+    if (wa > wb || (wa === wb && ra > rb)) return ['up', '▲', 'ดีขึ้น'];
+    if (wa < wb || (wa === wb && ra < rb)) return ['down', '▼', 'ลดลง'];
+    return ['same', '＝', 'เท่าเดิม'];
+  }
+  function History(p) {
+    var S = p.S;
+    var _v = useState('ex'), view = _v[0], setView = _v[1];
+    var _s = useState(null), sel = _s[0], setSel = _s[1];
+    var sess = S.sessions;
+    var head = h('div', null, h('h1', { className: 'page-title' }, 'ประวัติการฝึก'), h('p', { className: 'sub' }, 'ตารางเปรียบเทียบทุกวันที่ฝึก เก็บแยกตามวันที่ ท่า และ Set ไม่เขียนทับของเดิม'));
+    if (!sess.length) return h('div', { className: 'screen' }, head, h('div', { className: 'card empty', style: { marginTop: 14 } }, 'ยังไม่มีประวัติ เริ่ม Workout แรกที่หน้าหลัก'));
+    var seg = h('div', { className: 'row wrap', role: 'group', 'aria-label': 'มุมมองประวัติ', style: { margin: '12px 0' } },
+      [['ex', 'เทียบตามท่า'], ['day', 'สรุปรายวัน']].map(function (x) { return h('button', { key: x[0], className: 'pill', 'aria-pressed': view === x[0], onClick: function () { setView(x[0]); } }, x[1]); }));
+    var body;
+    if (view === 'day') {
+      var lastByDay = {}, rows = [];
+      sess.forEach(function (s) {
+        var vol = s.exercises.reduce(function (t, e) { return t + volume(e.sets); }, 0), pv = lastByDay[s.dayName];
+        rows.push({ s: s, vol: vol, d: pv == null ? null : (vol > pv ? ['up', '▲', 'ดีขึ้น'] : vol < pv ? ['down', '▼', 'ลดลง'] : ['same', '＝', 'เท่าเดิม']) });
+        lastByDay[s.dayName] = vol;
+      });
+      body = h('section', { className: 'card' }, h('div', { className: 'tbl-wrap' }, h('table', { className: 'cmp sticky' },
+        h('thead', null, h('tr', null, ['วันที่', 'วัน', 'ท่า', 'Sets', 'Volume kg', 'นาที', 'Target'].map(function (t, i) { return h('th', { key: i }, t); }))),
+        h('tbody', null, rows.slice().reverse().map(function (r) {
+          var s = r.s, ns = s.exercises.reduce(function (t, e) { return t + e.sets.length; }, 0), ok = s.exercises.filter(function (e) { return e.achieved; }).length;
+          return h('tr', { key: s.id }, h('td', null, fdate(s.date)), h('td', null, s.dayName), h('td', null, s.exercises.length), h('td', null, ns),
+            h('td', null, fmt(r.vol), ' ', r.d ? h('span', { className: r.d[0], 'aria-label': r.d[2] }, r.d[1]) : null), h('td', null, s.durationSec ? Math.max(1, Math.round(s.durationSec / 60)) : '–'), h('td', null, ok + '/' + s.exercises.length));
+        })))),
+        h('p', { className: 'sub', style: { marginTop: 8 } }, '▲▼ เทียบ Volume กับครั้งก่อนของวันฝึกชื่อเดียวกัน · Target = จำนวนท่าที่ครบเป้า'));
+    } else {
+      var names = [];
+      sess.slice().reverse().forEach(function (s) { s.exercises.forEach(function (e) { if (names.indexOf(e.name) < 0) names.push(e.name); }); });
+      var name = sel && names.indexOf(sel) > -1 ? sel : names[0];
+      var rr = [];
+      sess.forEach(function (s) { var ex = s.exercises.filter(function (e) { return e.name === name; })[0]; if (ex) rr.push({ s: s, ex: ex }); });
+      var maxSets = rr.reduce(function (m, r) { return Math.max(m, r.ex.sets.length); }, 0);
+      var notes = rr.filter(function (r) { return r.ex.note; });
+      body = h('div', null,
+        h('div', { className: 'row wrap', role: 'group', 'aria-label': 'เลือกท่า', style: { marginBottom: 10 } }, names.map(function (n) { return h('button', { key: n, className: 'pill', 'aria-pressed': n === name, onClick: function () { setSel(n); } }, n); })),
+        h('section', { className: 'card' }, h('div', { className: 'tbl-wrap' }, h('table', { className: 'cmp sticky' },
+          h('thead', null, h('tr', null, h('th', null, 'วันที่'), Array.apply(null, Array(maxSets)).map(function (_, k) { return h('th', { key: k }, 'Set ' + (k + 1)); }), h('th', null, '✓'))),
+          h('tbody', null, rr.map(function (r, i) { return { r: r, prev: i > 0 ? rr[i - 1].ex : null }; }).reverse().map(function (o) {
+            var r = o.r, ex = r.ex;
+            return h('tr', { key: r.s.id }, h('td', null, fdate(r.s.date)),
+              Array.apply(null, Array(maxSets)).map(function (_, k) {
+                var x = ex.sets[k]; if (!x) return h('td', { key: k }, '–');
+                var dl = arrowOf(x, o.prev && o.prev.sets[k]);
+                return h('td', { key: k }, fmt(x.weight) + '×' + x.reps, ' ', dl ? h('span', { className: dl[0], 'aria-label': dl[2] }, dl[1]) : null, x.eff ? h('span', { className: 'eff-tag' }, EFF[x.eff]) : null);
+              }),
+              h('td', null, ex.achieved ? '✓' : '–'));
+          })))),
+          h('p', { className: 'sub', style: { marginTop: 8 } }, '▲ ดีขึ้น (น้ำหนักหรือ Reps เพิ่ม) ▼ ลดลง ＝ เท่าเดิม เทียบ Set เดียวกันของครั้งก่อน · ✓ = ครบเป้า (ดู Volume ที่ “สรุปรายวัน”)')),
+        notes.length ? h('section', { className: 'card' }, h('h3', { className: 'head', style: { fontSize: 16, marginBottom: 4 } }, 'โน้ตของท่านี้'), notes.slice().reverse().map(function (r) { return h('div', { key: r.s.id, className: 'ex-li' }, h('span', null, '📝 ' + r.ex.note), h('span', null, fdate(r.s.date))); })) : null);
+    }
+    return h('div', { className: 'screen' }, head, seg, body);
+  }
+
+    /* ---------- Progress (FR-10, FR-12) ---------- */
+  var SCOL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
+  var SCOL_HEX = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
+  function Progress(p) {
+    var S = p.S;
+    var _s = useState(null), sel = _s[0], setSel = _s[1];
+    var names = [];
+    S.sessions.slice().reverse().forEach(function (s) { s.exercises.forEach(function (e) { if (names.indexOf(e.name) < 0) names.push(e.name); }); });
+    var name = sel && names.indexOf(sel) > -1 ? sel : names[0];
+    if (!name) return h('div', { className: 'screen' }, h('h1', { className: 'page-title' }, 'ความก้าวหน้า'), h('div', { className: 'card empty', style: { marginTop: 14 } }, 'ยังไม่มีข้อมูลให้เทียบ ทำ Workout อย่างน้อย 1 ครั้ง หรือใส่ข้อมูลตัวอย่างที่แท็บ “โปรแกรม”'));
+    var rows = [];
+    S.sessions.forEach(function (s) { var ex = s.exercises.filter(function (e) { return e.name === name; })[0]; if (ex) rows.push({ sid: s.id, date: s.date, sets: ex.sets, achieved: ex.achieved, exId: ex.exId }); });
+    var view = rows.slice(-8), maxSets = view.reduce(function (m, r) { return Math.max(m, r.sets.length); }, 0);
+    var series = []; for (var k = 0; k < maxSets; k++) (function (k) { series.push({ name: 'Set ' + (k + 1), color: SCOL_HEX[k % 4], pts: view.map(function (r) { return r.sets[k] ? Number(r.sets[k].reps) : null; }) }); })(k);
+    var markers = []; view.forEach(function (r, i) { if (i > 0 && maxW(r.sets) !== maxW(view[i - 1].sets)) markers.push({ i: i, label: '→' + fmt(maxW(r.sets)) + 'kg' }); });
+    var table = rows.slice(-5).reverse();
+    function delta(ri, k) {
+      var idx = rows.indexOf(table[ri]); if (idx < 1) return null;
+      var a = rows[idx].sets[k], b = rows[idx - 1].sets[k]; if (!a || !b) return null;
+      var wa = Number(a.weight), wb = Number(b.weight), ra = Number(a.reps), rb = Number(b.reps);
+      if (wa > wb || (wa === wb && ra > rb)) return ['up', '▲']; if (wa < wb || (wa === wb && ra < rb)) return ['down', '▼']; return ['same', '＝'];
+    }
+    var ch = S.changes.filter(function (c) { return c.name === name; });
+    var lastRow = rows[rows.length - 1];
+    var dec = lastRow && S.decisions[lastRow.sid + ':' + lastRow.exId];
+    var planW = null; S.programs.forEach(function (pr) { pr.days.forEach(function (d) { d.exercises.forEach(function (e) { if (e.name === name) planW = e.weight; }); }); });
+    return h('div', { className: 'screen' },
+      h('h1', { className: 'page-title' }, 'ความก้าวหน้า'),
+      h('p', { className: 'sub' }, 'เทียบ Weight และ Reps รายท่าและรายSet ระหว่าง Workout'),
+      h('div', { className: 'row wrap', style: { margin: '12px 0' }, role: 'group', 'aria-label': 'เลือกท่า' }, names.map(function (n) { return h('button', { key: n, className: 'pill', 'aria-pressed': n === name, onClick: function () { setSel(n); } }, n); })),
+      h('section', { className: 'card' },
+        h('div', { className: 'row between' }, h('h2', { className: 'big' }, name), lastRow && lastRow.achieved ? h('span', { className: 'chip ok' }, '✓ Target ล่าสุด') : h('span', { className: 'chip warn' }, 'ยังไม่ครบ Target')),
+        h('p', { className: 'sub' }, 'Reps ต่อ Set (' + view.length + ' Workout ล่าสุด)'),
+        h(LineChart, { labels: view.map(function (r) { return sdate(r.date); }), series: series, markers: markers, int: true, fmt: function (v) { return Math.round(v); }, label: 'กราฟ Reps ต่อ Set ของ ' + name }),
+        h('div', { className: 'legend' }, series.map(function (s, i) { return h('span', { key: i }, h('i', { className: 'sw', style: { background: s.color } }), s.name); }), markers.length ? h('span', { style: { color: 'var(--c2)' } }, '┆ เปลี่ยนน้ำหนัก') : null),
+        planW != null ? h('p', { className: 'sub', style: { marginTop: 8 } }, 'น้ำหนักในโปรแกรมตอนนี้: ' + fmt(planW) + ' kg' + (dec === 'inc' ? ' (เพิ่มจากรอบก่อนแล้ว)' : dec === 'keep' ? ' (เลือกคงเดิม)' : '')) : null),
+      h('h2', { className: 'sec' }, 'เทียบทีละ Set'),
+      h('section', { className: 'card' },
+        h('div', { className: 'tbl-wrap' }, h('table', { className: 'cmp' },
+          h('thead', null, h('tr', null, h('th', null, 'วันที่'), Array.apply(null, Array(maxSets)).map(function (_, k) { return h('th', { key: k }, 'Set ' + (k + 1)); }), h('th', null, '✓'))),
+          h('tbody', null, table.map(function (r, ri) {
+            return h('tr', { key: r.sid }, h('td', null, fdate(r.date)),
+              Array.apply(null, Array(maxSets)).map(function (_, k) { var x = r.sets[k], dl = delta(ri, k); return h('td', { key: k }, x ? [fmt(x.weight) + '×' + x.reps, ' ', dl ? h('span', { key: 'd', className: dl[0], 'aria-label': dl[0] === 'up' ? 'ดีขึ้น' : dl[0] === 'down' ? 'ลดลง' : 'เท่าเดิม' }, dl[1]) : null] : '–'); }),
+              h('td', null, r.achieved ? '✓' : '–'));
+          })))),
+        h('p', { className: 'sub', style: { marginTop: 8 } }, '▲ ดีขึ้น (น้ำหนักหรือ Reps เพิ่ม) ▼ ลดลง ＝ เท่าเดิม เทียบกับ Workout ก่อนหน้า')),
+      ch.length ? [h('h2', { key: 'h', className: 'sec' }, 'ประวัติการเปลี่ยน Weight'), h('section', { key: 's', className: 'card' }, ch.map(function (c) { return h('div', { key: c.id, className: 'ex-li' }, h('span', null, fdate(c.date)), h('span', null, fmt(c.from) + ' → ' + fmt(c.to) + ' kg')); }))] : null);
+  }
+
+/* ---------- Body (FR-13): dashboard, log, history, analysis ---------- */
+  var BT = [
+    { k: 'fat', label: 'ไขมันร่างกาย', unit: '%', color: 'var(--c2)', icon: 'b_fat', good: 'down', dec: 1 },
+    { k: 'visceral', label: 'ไขมันช่องท้อง', unit: '', color: 'var(--c3)', icon: 'b_visceral', good: 'down', dec: 0 },
+    { k: 'muscle', label: 'มวลกล้ามเนื้อ', unit: 'kg', color: 'var(--cta)', icon: 'b_muscle', good: 'up', dec: 1 },
+    { k: 'bone', label: 'มวลกระดูก', unit: 'kg', color: 'var(--soft)', icon: 'b_bone', good: null, dec: 1 },
+    { k: 'water', label: 'น้ำในร่างกาย', unit: '%', color: 'var(--c4)', icon: 'b_water', good: null, dec: 1 },
+    { k: 'bmi', label: 'BMI', unit: '', color: 'var(--ink)', icon: 'b_bmi', good: null, dec: 1 }
+  ];
+  function toNum(v) { var n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; }
+  function bodyVal(e, k, height) {
+    if (k === 'bmi') { var h = toNum(height); return e.weight != null && h && h > 0 ? e.weight / Math.pow(h / 100, 2) : null; }
+    return e[k] == null ? null : Number(e[k]);
+  }
+  function f1(n, dec) { return (Math.round(n * Math.pow(10, dec)) / Math.pow(10, dec)).toFixed(dec); }
+  function trendOf(cur, prev, good, goal) {
+    if (cur == null) return { t: 'ยังไม่มีข้อมูล', c: '' };
+    if (prev == null) return { t: 'ครั้งแรก', c: '' };
+    var d = Math.round((cur - prev) * 100) / 100;
+    if (d === 0) return { t: '＝ เท่าครั้งก่อน', c: '' };
+    var c = '';
+    if (good === 'down') c = d < 0 ? 'good' : 'bad'; else if (good === 'up') c = d > 0 ? 'good' : 'bad';
+    else if (good === 'goal' && goal != null) c = Math.abs(cur - goal) < Math.abs(prev - goal) ? 'good' : 'bad';
+    return { t: (d < 0 ? '▼ ' : '▲ ') + f1(Math.abs(d), 1) + ' จากครั้งก่อน', c: c };
+  }
+  function prevOf(list, i, get) { for (var j = i - 1; j >= 0; j--) { var v = get(list[j]); if (v != null) return v; } return null; }
+  /* General adult reference ranges for the status labels. Drafts: the client must confirm them (OI). */
+  function bmiStatus(b) {   /* Asia-Pacific cut-offs (WHO 2000) */
+    if (b < 18.5) return { t: 'น้อยกว่าเกณฑ์', c: 'warn' };
+    if (b < 23) return { t: 'ตามเกณฑ์', c: 'good' };
+    if (b < 25) return { t: 'เกินเกณฑ์เล็กน้อย', c: 'warn' };
+    if (b < 30) return { t: 'เกินเกณฑ์', c: 'warn' };
+    return { t: 'เกินเกณฑ์มาก', c: 'bad' };
+  }
+  function fatStatus(v, sex) {   /* ACE body-fat categories */
+    var cut = sex === 'female' ? [14, 21, 25, 32] : [6, 14, 18, 25];
+    if (v < cut[0]) return { t: 'ต่ำมาก', c: 'warn' };
+    if (v < cut[1]) return { t: 'ระดับนักกีฬา', c: 'good' };
+    if (v < cut[2]) return { t: 'ฟิต', c: 'good' };
+    if (v < cut[3]) return { t: 'ค่าเฉลี่ย', c: '' };
+    return { t: 'สูง', c: 'warn' };
+  }
+  function visceralStatus(v) { return v <= 9 ? { t: 'ปกติ', c: 'good' } : v <= 14 ? { t: 'สูง', c: 'warn' } : { t: 'สูงมาก', c: 'bad' }; }
+  function waterStatus(v, sex) {
+    var lo = sex === 'female' ? 45 : 50, hi = sex === 'female' ? 60 : 65;
+    return v < lo ? { t: 'ต่ำกว่าช่วงทั่วไป', c: 'warn' } : v > hi ? { t: 'สูงกว่าช่วงทั่วไป', c: 'warn' } : { t: 'ตามช่วงทั่วไป', c: 'good' };
+  }
+  /* returns {t,c} label, {t,c:'hint'} when sex is needed, or null when this value has no reference range */
+  function statusFor(k, v, prof) {
+    if (v == null) return null;
+    var sex = prof.sex === 'female' || prof.sex === 'male' ? prof.sex : '';
+    if (k === 'bmi') return bmiStatus(v);
+    if (k === 'visceral') return visceralStatus(v);
+    if (k === 'fat') return sex ? fatStatus(v, sex) : { t: 'ใส่เพศเพื่อดูเกณฑ์', c: 'hint' };
+    if (k === 'water') return sex ? waterStatus(v, sex) : { t: 'ใส่เพศเพื่อดูเกณฑ์', c: 'hint' };
+    return null;
+  }
+  function Spark(p) {
+    var pts = p.pts.filter(function (v) { return v != null; }); if (pts.length < 2) return h('span', { className: 'sub' }, '–');
+    var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), W = 90, H = 28, r = hi - lo || 1;
+    var d = pts.map(function (v, i) { return (i * W / (pts.length - 1)).toFixed(1) + ',' + (H - 3 - (v - lo) / r * (H - 6)).toFixed(1); }).join(' ');
+    return h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: 90, height: 28, 'aria-hidden': true }, h('polyline', { points: d, fill: 'none', style: { stroke: p.color || 'var(--c1)' }, strokeWidth: 2.5, strokeLinejoin: 'round', strokeLinecap: 'round' }));
+  }
+
+  function BodyDash(p) {
+    var list = p.list, prof = p.profile, goal = toNum(prof.goal);
+    var _i = useState(null), idx = _i[0], setIdx = _i[1];
+    var _o = useState({}), open = _o[0], setOpen = _o[1];
+    var _d = useState(false), info = _d[0], setInfo = _d[1];
+    if (!list.length) return h('section', { className: 'card empty', style: { marginTop: 8 } }, h('p', null, 'ยังไม่มีข้อมูลองค์ประกอบร่างกาย'), h('button', { className: 'btn lime', style: { marginTop: 12 }, onClick: p.onLog }, 'บันทึกค่าแรก'));
+    var i = idx == null ? list.length - 1 : Math.min(idx, list.length - 1), e = list[i];
+    function tog(k) { var o = {}; for (var q in open) o[q] = open[q]; o[k] = !o[k]; setOpen(o); }
+    var wPrev = prevOf(list, i, function (x) { return x.weight; }), wTr = trendOf(e.weight, wPrev, 'goal', goal);
+    var first = null; list.forEach(function (x) { if (first == null && x.weight != null) first = x.weight; });
+    var remain = goal != null && e.weight != null ? e.weight - goal : null;
+    var pct = (goal != null && first != null && e.weight != null && first !== goal) ? Math.max(0, Math.min(100, Math.round((first - e.weight) / (first - goal) * 100))) : null;
+    var needProf = !(prof.sex === 'female' || prof.sex === 'male') || !toNum(prof.height);
+    return h('div', null,
+      needProf ? h('section', { className: 'card', style: { marginBottom: 10 } }, h('p', { className: 'sub' }, 'กรอกเพศและส่วนสูงเพื่อให้วิเคราะห์และเทียบเกณฑ์ได้ครบ'), h('button', { className: 'btn sm lime', style: { marginTop: 8 }, onClick: p.onLog }, 'กรอกข้อมูลส่วนตัว')) : null,
+      h('div', { className: 'datenav' },
+        h('button', { className: 'icon-btn', 'aria-label': 'ครั้งก่อนหน้า', disabled: i === 0, style: { opacity: i === 0 ? .35 : 1 }, onClick: function () { setIdx(i - 1); } }, '‹'),
+        h('span', { className: 'head', 'aria-live': 'polite' }, (e.date === dayKey(0) ? 'วันนี้, ' : '') + fdate(e.date) + '  (' + (i + 1) + '/' + list.length + ')'),
+        h('button', { className: 'icon-btn', 'aria-label': 'ครั้งถัดไป', disabled: i === list.length - 1, style: { opacity: i === list.length - 1 ? .35 : 1 }, onClick: function () { setIdx(i + 1); } }, '›')),
+      h('section', { className: 'card wcard' },
+        h('div', { className: 'wrow' },
+          h('span', { className: 'wico' }, h(Icon, { n: 'b_weight' })),
+          h('div', null, h('span', { className: 'lab' }, 'น้ำหนัก'), h('div', null, h('span', { className: 'wbig', 'data-testid': 'dash-weight' }, e.weight != null ? f1(e.weight, 1) : '–'), h('span', { className: 'sub' }, ' kg')), h('span', { className: 'st ' + wTr.c }, wTr.t)),
+          h('div', { className: 'wside' },
+            h('div', null, h('span', { className: 'lab' }, 'ครั้งก่อน'), h('b', null, wPrev != null ? f1(wPrev, 1) + ' kg' : '–')),
+            h('div', null, h('span', { className: 'lab' }, 'เป้าหมาย'), goal != null ? h('b', null, f1(goal, 1) + ' kg') : h('button', { className: 'link-btn', style: { padding: 0 }, onClick: p.onLog }, 'ตั้งเป้า')))),
+        h('button', { className: 'chev', 'aria-expanded': !!open.w, 'aria-label': 'รายละเอียดน้ำหนัก', onClick: function () { tog('w'); } }, open.w ? '⌃' : '⌄'),
+        open.w ? h('div', { className: 'more' },
+          goal != null && remain != null ? [h('div', { key: 'a' }, 'เหลืออีก ' + f1(Math.abs(remain), 1) + ' kg ' + (remain > 0 ? 'ถึงเป้า (ต้องลด)' : remain < 0 ? 'ถึงเป้า (ต้องเพิ่ม)' : '— ถึงเป้าแล้ว')),
+            pct != null ? h('div', { key: 'b', className: 'segs', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct }, h('i', { className: 'seg on', style: { flex: 'none', width: pct + '%', minWidth: pct ? 8 : 0 } }), h('i', { className: 'seg' })) : null,
+            pct != null ? h('div', { key: 'c' }, 'คืบหน้า ' + pct + '% จากน้ำหนักเริ่มต้น ' + f1(first, 1) + ' kg') : null] : h('div', null, 'ตั้งน้ำหนักเป้าหมายที่แท็บ “บันทึก” เพื่อดูความคืบหน้า')) : null),
+      h('div', { className: 'dash-grid' }, BT.map(function (t) {
+        var get = function (x) { return bodyVal(x, t.k, prof.height); }, v = get(e), pv = prevOf(list, i, get), tr = trendOf(v, pv, t.good, null);
+        var all = list.map(get).filter(function (x) { return x != null; });
+        var noH = t.k === 'bmi' && !toNum(prof.height), stt = statusFor(t.k, v, prof);
+        return h('section', { key: t.k, className: 'bt', style: { '--tc': t.color } },
+          h('span', { className: 'ic' }, h(Icon, { n: t.icon })), h('span', { className: 'lab' }, t.label),
+          h('span', { className: 'val', 'data-testid': 'tile-' + t.k }, v != null ? f1(v, t.dec) : '–', t.unit ? h('small', null, t.unit) : null),
+          stt ? h('span', { className: 'stat-chip ' + stt.c, 'data-testid': 'status-' + t.k }, stt.t) : null,
+          h('span', { className: 'st ' + tr.c }, noH ? 'ใส่ส่วนสูงที่แท็บบันทึก' : tr.t),
+          h('button', { className: 'chev', 'aria-expanded': !!open[t.k], 'aria-label': 'รายละเอียด ' + t.label, onClick: function () { tog(t.k); } }, open[t.k] ? '⌃' : '⌄'),
+          open[t.k] ? h('div', { className: 'more' }, h('div', null, 'ครั้งก่อน: ' + (pv != null ? f1(pv, t.dec) : '–')), h('div', null, all.length ? 'ช่วง: ' + f1(Math.min.apply(null, all), t.dec) + '–' + f1(Math.max.apply(null, all), t.dec) : 'ยังไม่มีข้อมูล')) : null);
+      })),
+      h('button', { className: 'info-row', 'aria-expanded': info, onClick: function () { setInfo(!info); } }, h('b', null, 'องค์ประกอบร่างกาย'), h('span', { 'aria-hidden': true }, 'ⓘ')),
+      info ? h('div', { className: 'status' }, 'ค่าที่แสดงมาจากที่คุณกรอกเอง ลูกศรเทียบกับครั้งก่อน (เขียว = เปลี่ยนไปทางที่ดีขึ้นโดยทั่วไป) ป้ายสถานะเทียบกับเกณฑ์ทั่วไปของผู้ใหญ่: BMI ตามเกณฑ์เอเชีย–แปซิฟิก (ตามเกณฑ์ 18.5–22.9), ไขมันร่างกายตามหมวดของ ACE แยกหญิง/ชาย, ไขมันช่องท้องตามสเกลเครื่องชั่งทั่วไป (1–9 ปกติ), น้ำในร่างกาย หญิง 45–60% ชาย 50–65% มวลกล้ามเนื้อและมวลกระดูกยังไม่มีเกณฑ์เพราะขึ้นกับอายุ น้ำหนัก และเครื่องวัด เกณฑ์เหล่านี้เป็นร่างเบื้องต้นที่ต้องให้ลูกค้ายืนยัน ไม่ใช่การวินิจฉัยหรือคำแนะนำทางการแพทย์') : null,
+      h('button', { className: 'btn full', style: { marginTop: 12 }, onClick: p.onReport }, '👁 ดูรายงานวิเคราะห์'));
+  }
+
+  function BodyReport(p) {
+    var list = p.list, prof = p.profile, goal = toNum(prof.goal);
+    var rows = [{ k: 'weight', label: 'น้ำหนัก', unit: 'kg', dec: 1, good: 'goal', color: 'var(--cta)' }].concat(BT);
+    var notes = [];
+    function span(k) { var vals = list.map(function (x) { return bodyVal(x, k, prof.height); }).filter(function (v) { return v != null; }); return vals.length ? { f: vals[0], l: vals[vals.length - 1], n: vals.length, all: vals } : null; }
+    var w = span('weight'), fa = span('fat'), mu = span('muscle');
+    if (w && w.n > 1) notes.push('น้ำหนักเปลี่ยน ' + (w.l - w.f >= 0 ? '+' : '−') + f1(Math.abs(w.l - w.f), 1) + ' kg ตั้งแต่ ' + fdate(list[0].date) + ' (ตอนนี้ ' + f1(w.l, 1) + ' kg)');
+    if (w && goal != null) notes.push(Math.abs(w.l - goal) < 0.05 ? 'ถึงน้ำหนักเป้าหมายแล้ว' : 'อีก ' + f1(Math.abs(w.l - goal), 1) + ' kg ถึงเป้า ' + f1(goal, 1) + ' kg');
+    var hh = toNum(prof.height), h2 = hh ? Math.pow(hh / 100, 2) : 0, sexT = prof.sex === 'female' ? 'หญิง' : prof.sex === 'male' ? 'ชาย' : null;
+    if (hh && w) { var bl = w.l / h2, bsx = bmiStatus(bl); notes.push('BMI ล่าสุด ' + f1(bl, 1) + ' (' + bsx.t + ') · น้ำหนักที่ตรงเกณฑ์ BMI สำหรับส่วนสูง ' + hh + ' cm คือ ' + f1(18.5 * h2, 1) + '–' + f1(22.9 * h2, 1) + ' kg'); if (goal != null) notes.push('น้ำหนักเป้าหมาย ' + f1(goal, 1) + ' kg = BMI ' + f1(goal / h2, 1)); }
+    var both = null; list.forEach(function (x) { if (x.weight != null && x.fat != null) both = x; });
+    if (both) { var fm = both.weight * both.fat / 100; notes.push('มวลไขมันโดยประมาณ ' + f1(fm, 1) + ' kg · มวลส่วนที่ไม่ใช่ไขมัน ' + f1(both.weight - fm, 1) + ' kg (คำนวณจากน้ำหนักและ % ไขมัน ณ ' + fdate(both.date) + ')'); }
+    if (fa && mu && fa.n > 1 && mu.n > 1) { var fd = fa.l - fa.f, md = mu.l - mu.f; notes.push(fd < 0 && md > 0 ? 'ไขมันลดและมวลกล้ามเนื้อเพิ่มพร้อมกัน' : fd < 0 && md <= 0 ? 'ไขมันลด แต่มวลกล้ามเนื้อไม่เพิ่ม' : fd >= 0 && md > 0 ? 'มวลกล้ามเนื้อเพิ่ม แต่ไขมันยังไม่ลด' : 'ไขมันและมวลกล้ามเนื้อยังไม่เปลี่ยนไปในทางที่ดีขึ้น'); }
+    return h('div', null,
+      h('p', { className: 'sub' }, 'ข้อมูล ' + list.length + ' ครั้ง · ' + fdate(list[0].date) + ' – ' + fdate(list[list.length - 1].date)),
+      h('p', { className: 'sub', 'data-testid': 'profile-line' }, 'เพศ ' + (sexT || 'ไม่ระบุ') + ' · ส่วนสูง ' + (hh ? hh + ' cm' : 'ไม่ระบุ') + ' · น้ำหนักล่าสุด ' + (w ? f1(w.l, 1) + ' kg' : 'ไม่ระบุ')),
+      h('section', { className: 'card', style: { marginTop: 10 } }, h('h3', { className: 'card-h head', style: { fontSize: 17, marginBottom: 6 } }, 'สรุปจากข้อมูลที่บันทึก'), notes.length ? notes.map(function (t, i) { return h('div', { key: i, className: 'ex-li wrapnote' }, h('span', null, t)); }) : h('p', { className: 'sub' }, 'ยังมีข้อมูลไม่พอสำหรับสรุป บันทึกอย่างน้อย 2 ครั้ง')),
+      h('section', { className: 'card' }, h('div', { className: 'tbl-wrap' }, h('table', { className: 'cmp' },
+        h('thead', null, h('tr', null, h('th', null, 'ค่า'), h('th', null, 'ล่าสุด'), h('th', null, 'เปลี่ยน'), h('th', null, 'แนวโน้ม'))),
+        h('tbody', null, rows.map(function (r) {
+          var sp = span(r.k); var d = sp ? sp.l - sp.f : null, cls = '';
+          if (d != null && Math.round(d * 100) !== 0) { if (r.good === 'down') cls = d < 0 ? 'up' : 'down'; else if (r.good === 'up') cls = d > 0 ? 'up' : 'down'; else if (r.good === 'goal' && goal != null) cls = Math.abs(sp.l - goal) < Math.abs(sp.f - goal) ? 'up' : 'down'; }
+          return h('tr', { key: r.k }, h('td', null, r.label), h('td', null, sp ? f1(sp.l, r.dec) + (r.unit ? ' ' + r.unit : '') : '–'), h('td', { className: cls }, d == null ? '–' : (d > 0 ? '+' : d < 0 ? '−' : '') + f1(Math.abs(d), r.dec)), h('td', null, h(Spark, { pts: sp ? sp.all : [], color: r.color })));
+        })))),
+        h('p', { className: 'sub', style: { marginTop: 8 } }, 'เปลี่ยน = ล่าสุด − ครั้งแรกที่บันทึก สีเขียว/แดงตามทิศทางที่ดีขึ้นโดยทั่วไป ไม่ใช่การวินิจฉัยทางการแพทย์')));
+  }
+
+  var FORM = [['weight', 'น้ำหนัก (kg)'], ['fat', 'Body Fat (%)'], ['muscle', 'Muscle Mass (kg)'], ['visceral', 'ไขมันช่องท้อง (ดัชนี)'], ['bone', 'มวลกระดูก (kg)'], ['water', 'น้ำในร่างกาย (%)']];
+  function Body(p) {
+    var S = p.S;
+    var _v = useState(S.body.length ? 'dash' : 'log'), view = _v[0], setView = _v[1];
+    var _f = useState({ date: dayKey(0), weight: '', fat: '', muscle: '', visceral: '', bone: '', water: '' }), form = _f[0], setForm = _f[1];
+    var _m = useState('weight'), met = _m[0], setMet = _m[1];
+    var _pw = useState(null), pw = _pw[0], setPw = _pw[1];
+    function ch(k, v) { var o = clone(form); o[k] = v; setForm(o); }
+    function save() {
+      var e = { id: uid(), date: form.date || dayKey(0) }, any = false;
+      FORM.forEach(function (f) { var v = toNum(form[f[0]]); if (v != null && v > 0) { e[f[0]] = v; any = true; } else e[f[0]] = null; });
+      if (!any) { p.toast('กรอกอย่างน้อย 1 ค่า'); return; }
+      p.addBody(e); setForm({ date: dayKey(0), weight: '', fat: '', muscle: '', visceral: '', bone: '', water: '' }); setView('dash');
+    }
+    var list = S.body.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var prof = S.profile || { sex: '', height: '', goal: '' };
+    var latestW = null; list.forEach(function (x) { if (x.weight != null) latestW = x.weight; });
+    var HM = [['weight', 'น้ำหนัก (kg)', 1], ['fat', 'Body Fat (%)', 1], ['muscle', 'Muscle Mass (kg)', 1], ['visceral', 'ไขมันช่องท้อง', 0], ['bone', 'มวลกระดูก (kg)', 1], ['water', 'น้ำในร่างกาย (%)', 1]];
+    var seg = [['dash', 'ภาพรวม'], ['log', 'บันทึก'], ['hist', 'ย้อนหลัง']];
+    var segCtl = h('div', { className: 'row wrap', role: 'group', 'aria-label': 'มุมมอง', style: { margin: '12px 0' } }, seg.map(function (x) { return h('button', { key: x[0], className: 'pill', 'aria-pressed': view === x[0] || (view === 'report' && x[0] === 'dash'), onClick: function () { setView(x[0]); } }, x[1]); }));
+    var body;
+    if (view === 'dash') body = h(BodyDash, { list: list, profile: prof, onLog: function () { setView('log'); }, onReport: function () { setView('report'); } });
+    else if (view === 'report') body = h('div', null, h('div', { className: 'row' }, h('button', { className: 'icon-btn', 'aria-label': 'กลับ', onClick: function () { setView('dash'); } }, '←'), h('h2', { className: 'topbar-title' }, 'รายงานวิเคราะห์')), list.length ? h(BodyReport, { list: list, profile: prof }) : h('div', { className: 'card empty' }, 'ยังไม่มีข้อมูล'));
+    else if (view === 'log') body = h('div', null,
+      h('section', { className: 'card' },
+        h('div', { className: 'field' }, h('label', { className: 'lbl', htmlFor: 'bd' }, 'วันที่'), h('input', { id: 'bd', className: 'inp', type: 'date', value: form.date, onChange: function (e) { ch('date', e.target.value); } })),
+        h('div', { className: 'form2' }, FORM.map(function (f) { return h('div', { key: f[0], className: 'field' }, h('label', { className: 'lbl', htmlFor: 'b' + f[0] }, f[1]), h('input', { id: 'b' + f[0], className: 'inp', inputMode: 'decimal', value: form[f[0]], onChange: function (e) { var t = e.target.value.replace(',', '.'); if (t === '' || /^\d*\.?\d*$/.test(t)) ch(f[0], t); } })); })),
+        h('button', { className: 'btn lime full', style: { marginTop: 12 }, onClick: save }, 'บันทึก')),
+      h('section', { className: 'card' }, h('h3', { className: 'head', style: { fontSize: 17, marginBottom: 6 } }, 'ข้อมูลส่วนตัว'),
+        h('span', { className: 'lbl' }, 'เพศ'),
+        h('div', { className: 'row wrap', role: 'group', 'aria-label': 'เพศ' }, [['female', 'หญิง'], ['male', 'ชาย'], ['na', 'ไม่ระบุ']].map(function (x) { return h('button', { key: x[0], className: 'pill', 'aria-pressed': prof.sex === x[0], onClick: function () { p.onProfile({ sex: x[0] }); } }, x[1]); })),
+        h('div', { className: 'form2' },
+          h('div', { className: 'field' }, h('label', { className: 'lbl', htmlFor: 'bheight' }, 'ส่วนสูง (cm)'), h('input', { id: 'bheight', className: 'inp', inputMode: 'decimal', value: prof.height, onChange: function (e) { var t = e.target.value.replace(',', '.'); if (t === '' || /^\d*\.?\d*$/.test(t)) p.onProfile({ height: t }); } })),
+          h('div', { className: 'field' }, h('label', { className: 'lbl', htmlFor: 'bgoal' }, 'น้ำหนักเป้าหมาย (kg)'), h('input', { id: 'bgoal', className: 'inp', inputMode: 'decimal', value: prof.goal, onChange: function (e) { var t = e.target.value.replace(',', '.'); if (t === '' || /^\d*\.?\d*$/.test(t)) p.onProfile({ goal: t }); } }))),
+        h('label', { className: 'lbl', htmlFor: 'bnowkg', style: { marginTop: 8 } }, 'น้ำหนักปัจจุบัน (kg)'),
+        h('div', { className: 'row' },
+          h('input', { id: 'bnowkg', className: 'inp', inputMode: 'decimal', value: pw != null ? pw : (latestW != null ? String(latestW) : ''), placeholder: 'เช่น 70.5', onChange: function (e) { var t = e.target.value.replace(',', '.'); if (t === '' || /^\d*\.?\d*$/.test(t)) setPw(t); } }),
+          h('button', { className: 'btn sm lime', disabled: pw == null || !(toNum(pw) > 0), onClick: function () { p.onTodayWeight(toNum(pw)); setPw(null); } }, 'บันทึก')),
+        h('p', { className: 'sub', style: { marginTop: 8 } }, 'น้ำหนักปัจจุบันจะบันทึกเป็นรายการของวันนี้ในประวัติร่างกาย · เพศและส่วนสูงใช้คำนวณ BMI และเทียบเกณฑ์ · รายการค่าที่ติดตามยังรอลูกค้ายืนยัน')));
+    else {
+      var pts = list.filter(function (e) { return e[met] != null; }), lab = HM.filter(function (m) { return m[0] === met; })[0];
+      body = !list.length ? h('div', { className: 'card empty' }, 'ยังไม่มีข้อมูล') : h('div', null,
+        h('div', { className: 'row wrap', role: 'group', 'aria-label': 'เลือกค่า' }, HM.map(function (m) { return h('button', { key: m[0], className: 'pill', 'aria-pressed': m[0] === met, onClick: function () { setMet(m[0]); } }, m[1]); })),
+        h('section', { className: 'card', style: { marginTop: 10 } }, pts.length ? [h(LineChart, { key: 'lc', labels: pts.map(function (e) { return sdate(e.date); }), series: [{ name: lab[1], color: 'var(--c1)', pts: pts.map(function (e) { return e[met]; }) }], label: 'กราฟ ' + lab[1], fmt: function (v) { return Math.round(v * 10) / 10; } }),
+          pts.length > 1 ? h('p', { key: 'd', className: 'sub', style: { marginTop: 6 } }, 'ตั้งแต่ ' + fdate(pts[0].date) + ': ' + (pts[pts.length - 1][met] - pts[0][met] >= 0 ? '+' : '') + fmt(pts[pts.length - 1][met] - pts[0][met]) + ' (จาก ' + fmt(pts[0][met]) + ' เป็น ' + fmt(pts[pts.length - 1][met]) + ')') : null] : h('p', { className: 'empty' }, 'ยังไม่มีค่านี้')),
+        h('section', { className: 'card' }, h('div', { className: 'tbl-wrap' }, h('table', { className: 'cmp' },
+          h('thead', null, h('tr', null, h('th', null, 'วันที่'), h('th', null, 'kg'), h('th', null, 'Fat%'), h('th', null, 'Musc.'), h('th', null, 'Visc.'), h('th', null, 'Bone'), h('th', null, 'Water'), h('th', null, ''))),
+          h('tbody', null, list.slice().reverse().map(function (e) { var c = function (v, d) { return v != null ? f1(v, d) : '–'; }; return h('tr', { key: e.id }, h('td', null, fdate(e.date)), h('td', null, c(e.weight, 1)), h('td', null, c(e.fat, 1)), h('td', null, c(e.muscle, 1)), h('td', null, c(e.visceral, 0)), h('td', null, c(e.bone, 1)), h('td', null, c(e.water, 1)), h('td', null, h(ConfirmBtn, { className: 'link-btn', label: 'ลบ', confirmLabel: 'ลบ?', onConfirm: function () { p.onDelete(e.id); } }))); }))))));
+    }
+    return h('div', { className: 'screen' },
+      h('h1', { className: 'page-title' }, 'องค์ประกอบร่างกาย'),
+      h('p', { className: 'sub' }, 'กรอกเองจากเครื่องชั่ง ดูภาพรวมและย้อนหลังได้'),
+      segCtl, body);
+  }
+
+    /* ---------- Mascot (Sweet theme) ---------- */
+  function Mascot(p) {
+    var ink = '#5B2A3E';
+    return h('svg', { viewBox: '0 0 120 120', width: p.size || 64, height: p.size || 64, role: 'img', 'aria-label': 'มาสคอต', style: { display: 'block', flex: 'none' } },
+      h('line', { x1: 60, y1: 18, x2: 60, y2: 28, stroke: ink, strokeWidth: 3.5, strokeLinecap: 'round' }),
+      h('line', { x1: 36, y1: 14, x2: 84, y2: 14, stroke: ink, strokeWidth: 4.5, strokeLinecap: 'round' }),
+      h('rect', { x: 24, y: 3, width: 12, height: 22, rx: 4, fill: '#FF7A93', stroke: ink, strokeWidth: 2.5 }),
+      h('rect', { x: 84, y: 3, width: 12, height: 22, rx: 4, fill: '#FF7A93', stroke: ink, strokeWidth: 2.5 }),
+      h('circle', { cx: 60, cy: 70, r: 42, fill: '#FFC2D0', stroke: ink, strokeWidth: 3 }),
+      h('ellipse', { cx: 60, cy: 82, rx: 26, ry: 18, fill: '#FFE1E8', opacity: 0.8 }),
+      h('circle', { cx: 34, cy: 76, r: 8, fill: '#FF6B8A', opacity: 0.6 }),
+      h('circle', { cx: 86, cy: 76, r: 8, fill: '#FF6B8A', opacity: 0.6 }),
+      h('path', { d: 'M42 66 Q48 58 54 66', stroke: ink, strokeWidth: 3.6, fill: 'none', strokeLinecap: 'round' }),
+      h('path', { d: 'M66 66 Q72 58 78 66', stroke: ink, strokeWidth: 3.6, fill: 'none', strokeLinecap: 'round' }),
+      h('path', { d: 'M50 78 Q60 94 70 78 Z', fill: '#B8405F', stroke: ink, strokeWidth: 2.4, strokeLinejoin: 'round' }));
+  }
+
+  var THEMES = [
+    { id: 'strava', name: 'Strava', desc: 'สว่าง สะอาด ส้มสปอร์ต', sw: ['#F7F7FA', '#FFFFFF', '#CC4000'] },
+    { id: 'night', name: 'Night Sport', desc: 'โหมดมืด เน้นปุ่มสีอำพัน', sw: ['#0B0B0D', '#17171A', '#F5A524'] },
+    { id: 'sweet', name: 'Sweet Pink', desc: 'มุ้งมิ้ง พีชชมพู มาสคอตน่ารัก เหมือน Red Flag Radar', sw: ['#FFE9E0', '#FFFFFF', '#D23A66'] }
+  ];
+  function ThemeSheet(p) {
+    return h(React.Fragment, null,
+      h('div', { className: 'sheet-back', onClick: p.onClose }),
+      h('section', { className: 'sheet short', role: 'dialog', 'aria-label': 'เลือกธีม' },
+        h('div', { className: 'sheet-head' }, h('h2', { className: 'head grow', style: { fontSize: 18 } }, 'เลือกธีม'), h('button', { className: 'icon-btn', onClick: p.onClose, 'aria-label': 'ปิด' }, '✕')),
+        h('div', { style: { padding: '12px 14px' } }, THEMES.map(function (t) {
+          return h('button', { key: t.id, className: 'theme-opt', 'aria-pressed': p.theme === t.id, onClick: function () { p.onPick(t.id); } },
+            h('span', { className: 'swatches', 'aria-hidden': true }, t.sw.map(function (c, i) { return h('i', { key: i, style: { background: c } }); })),
+            h('span', { className: 'grow' }, h('b', { className: 'head', style: { display: 'block', fontSize: 17 } }, t.name), h('span', { className: 'sub' }, t.desc)),
+            p.theme === t.id ? h('span', { className: 'chip dark' }, 'ใช้อยู่') : null);
+        }))));
+  }
+
+  /* ---------- App ---------- */
+  var TABS = [['home', 'หลัก'], ['plan', 'โปรแกรม'], ['history', 'ประวัติ'], ['progress', 'พัฒนาการ'], ['body', 'ร่างกาย']];
+  function App() {
+    var _s = useState(load), S = _s[0], setS = _s[1];
+    var _t = useState('home'), tab = _t[0], setTab = _t[1];
+    var _r = useState('tabs'), screen = _r[0], setScreen = _r[1];
+    var _y = useState(null), sid = _y[0], setSid = _y[1];
+    var _m = useState(null), toast = _m[0], setToast = _m[1];
+    var _th = useState(function () { try { var t = localStorage.getItem('wt_theme'); if (t === 'strava' || t === 'night' || t === 'sweet') return t; } catch (e) {} return 'strava'; }), theme = _th[0], setThemeS = _th[1];
+    var _sh = useState(null), sheet = _sh[0], setSheet = _sh[1];
+    function setTheme(t) { setThemeS(t); try { localStorage.setItem('wt_theme', t); } catch (e) {} }
+    useEffect(function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, [S]);
+    useEffect(function () { if (!toast) return; var id = setTimeout(function () { setToast(null); }, 2200); return function () { clearTimeout(id); }; }, [toast]);
+    function upd(fn) { setS(function (s) { var n = clone(s); return fn(n) || n; }); }
+
+    function edit(pid, fn) { upd(function (n) { var pr = n.programs.filter(function (x) { return x.id === pid; })[0]; if (pr) fn(pr); }); }
+    function setActive(id) { upd(function (n) { n.activeId = id; }); }
+    function addProg(name) { var id = uid(); upd(function (n) { n.programs.push({ id: id, name: name, days: [{ id: uid(), name: 'Day 1', exercises: [] }] }); if (!n.activeId) n.activeId = id; }); return id; }
+    function removeProg(id) { upd(function (n) { n.programs = n.programs.filter(function (x) { return x.id !== id; }); if (n.activeId === id) n.activeId = n.programs[0] ? n.programs[0].id : null; }); }
+
+    function start(day) { upd(function (n) { n.draft = startDraft(n, day); }); setScreen('log'); }
+    function editDraft(fn) { upd(function (n) { if (n.draft) fn(n.draft); }); }
+    function finish() {
+      var d = S.draft; if (!d) return;
+      var any = d.exercises.some(function (e) { return e.sets.some(function (x) { return x.done; }); });
+      if (!any) { setToast('ยังไม่ได้ติ๊ก Set ไหนเลย'); return; }
+      var id = d.id;
+      upd(function (n) {
+        var dr = n.draft;
+        var sess = { id: dr.id, date: dr.date, programId: dr.programId, dayId: dr.dayId, dayName: dr.dayName, durationSec: elapsedOf(dr, Date.now()), exercises: [] };
+        dr.exercises.forEach(function (e) {
+          var sets = e.sets.filter(function (x) { return x.done; }).map(function (x) { var o = { weight: Number(x.weight) || 0, reps: Number(x.reps) || 0 }; if (x.eff) o.eff = x.eff; return o; });
+          if (!sets.length) return;
+          sess.exercises.push({ exId: e.exId, name: e.name, target: e.target, sets: sets, achieved: achievedOf(e.target, sets), note: e.note || '' });
+          /* if every set used one weight that differs from the plan, that becomes the working weight */
+          var ws = sets.map(function (x) { return x.weight; });
+          if (ws.every(function (w) { return w === ws[0]; })) n.programs.forEach(function (pr) { pr.days.forEach(function (dy) { dy.exercises.forEach(function (px) { if (px.id === e.exId && Number(px.weight) !== ws[0]) px.weight = ws[0]; }); }); });
+        });
+        n.sessions.push(sess); n.draft = null;
+      });
+      setSid(id); setScreen('summary');
+    }
+    function shareWorkout(text) {
+      if (navigator.share) { navigator.share({ title: 'RepUp', text: text }).catch(function () {}); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { setToast('คัดลอกสรุปแล้ว'); }, function () { setToast('คัดลอกไม่ได้ในเบราว์เซอร์นี้'); });
+      else setToast('คัดลอกไม่ได้ในเบราว์เซอร์นี้');
+    }
+    function saveRoutine(s) {
+      upd(function (n) {
+        var pr = activeProg(n); if (!pr || n.decisions['routine:' + s.id]) return;
+        pr.days.push({ id: uid(), name: s.dayName + ' (จากประวัติ)', exercises: s.exercises.map(function (e) { return mkEx(e.name, (e.target && e.target.sets) || e.sets.length, (e.target && e.target.reps) || 10, maxW(e.sets)); }) });
+        n.decisions['routine:' + s.id] = true;
+      });
+      setToast('เพิ่มเป็นวันฝึกในโปรแกรมแล้ว');
+    }
+    function decide(s, ex, choice) {
+      upd(function (n) {
+        var key = s.id + ':' + ex.exId; if (n.decisions[key]) return;
+        n.decisions[key] = choice;
+        if (choice === 'inc') {
+          var cur = maxW(ex.sets), nxt = cur + INC;
+          n.programs.forEach(function (pr) { pr.days.forEach(function (dy) { dy.exercises.forEach(function (px) { if (px.id === ex.exId) px.weight = nxt; }); }); });
+          n.changes.push({ id: uid(), date: dayKey(0), exId: ex.exId, name: ex.name, from: cur, to: nxt });
+        }
+      });
+    }
+
+    var body;
+    if (screen === 'log') body = h(Logger, { S: S, editDraft: editDraft, onFinish: finish, onExit: function () { setScreen('tabs'); } });
+    else if (screen === 'summary') body = h(Summary, { S: S, sid: sid, onShare: shareWorkout, onRoutine: saveRoutine, onDecide: decide, onDone: function () { setScreen('tabs'); setTab('home'); } });
+    else {
+      var cmap = {
+        home: h(Home, { S: S, theme: theme, onTheme: function () { setSheet('theme'); }, onStart: start, onResume: function () { setScreen('log'); }, onDiscard: function () { upd(function (n) { n.draft = null; }); } }),
+        plan: h(Plan, { S: S, onStart: start, edit: edit, setActive: setActive, addProg: addProg, removeProg: removeProg, sample: function () { setS(buildSample(S)); setToast('ใส่ข้อมูลตัวอย่างแล้ว'); }, reset: function () { setS(freshState()); setToast('ล้างข้อมูลแล้ว'); } }),
+        history: h(History, { S: S }),
+        progress: h(Progress, { S: S }),
+        body: h(Body, { S: S, toast: setToast, onTodayWeight: function (kg) { upd(function (n) { var t = dayKey(0), e = n.body.filter(function (x) { return x.date === t; })[0]; if (e) e.weight = kg; else n.body.push({ id: uid(), date: t, weight: kg, fat: null, muscle: null, visceral: null, bone: null, water: null }); }); setToast('บันทึกน้ำหนักวันนี้แล้ว'); }, onProfile: function (patch) { upd(function (n) { n.profile = n.profile || { height: '', goal: '' }; for (var k in patch) n.profile[k] = patch[k]; }); }, onDelete: function (id) { upd(function (n) { n.body = n.body.filter(function (x) { return x.id !== id; }); }); }, addBody: function (e) {
+        var merged = S.body.some(function (x) { return x.date === e.date; });
+        upd(function (n) {
+          var ex = n.body.filter(function (x) { return x.date === e.date; })[0];
+          if (ex) ['weight', 'fat', 'muscle', 'visceral', 'bone', 'water'].forEach(function (k) { if (e[k] != null) ex[k] = e[k]; });
+          else n.body.push(e);
+        });
+        setToast(merged ? 'อัปเดตรายการของวันนี้แล้ว' : 'บันทึกแล้ว');
+      } })
+      };
+      body = h(React.Fragment, null, cmap[tab],
+        h('nav', { className: 'tabs', 'aria-label': 'เมนูหลัก' }, TABS.map(function (t) {
+          return h('button', { key: t[0], className: 'tab', 'aria-current': tab === t[0] ? 'page' : undefined, onClick: function () { setTab(t[0]); } }, h(Icon, { n: t[0] === 'plan' ? 'plan' : t[0] }), h('span', null, t[1]));
+        })));
+    }
+    return h('div', { className: 'stage' },
+      h('div', { className: 'phone', 'data-theme': theme }, body,
+        sheet === 'theme' ? h(ThemeSheet, { theme: theme, onPick: setTheme, onClose: function () { setSheet(null); } }) : null,
+        toast ? h('div', { className: 'toast', role: 'status' }, toast) : null),
+      h('p', { className: 'stage-note' }, 'RepUp · ต้นแบบจาก FR-01 ถึง FR-13 + ธีม · 390 × 844'));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>
+</body>
+</html>
